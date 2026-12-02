@@ -1,0 +1,14 @@
+{
+  "name": "@henidude/vue-toolkit-scss",
+  "version": "0.1.0",
+  "description": "Modular SCSS utilities for Vue Toolkit",
+  "license": "MIT",
+  "files": [
+    "mixins",
+    "breakpoints"
+  ],
+  "exports": {
+    "./mixins": "./mixins/_index.scss",
+    "./breakpoints": "./breakpoints/_index.scss"
+  }
+}

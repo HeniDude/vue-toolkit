@@ -1,0 +1,27 @@
+{
+  "name": "@henidude/vue-toolkit-cli",
+  "version": "0.1.0",
+  "description": "CLI installer for Vue Toolkit",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "bin": {
+    "vue-toolkit": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "citty": "^0.2.1",
+    "execa": "^10.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.0"
+  }
+}
