@@ -273,6 +273,57 @@ Native option validation errors are not suppressed; no polyfill is included.
 `stop()` and scope disposal permanently disconnect, retain the last reported state,
 and ignore notifications from old observers.
 
+## Controlled timers
+
+```ts
+const timeout = useTimeoutFn((message: string) => notify(message), 2000)
+timeout.start('Saved')
+timeout.stop()
+// timeout.isPending is a readonly boolean ref
+
+const interval = useIntervalFn(() => refresh(), 1000)
+interval.resume()
+interval.pause()
+// interval.isActive is a readonly boolean ref
+```
+
+Both timers start idle and require an explicit call. `useTimeoutFn.start()` replaces
+the pending call, preserves its arguments, and clears `isPending` before invoking
+the callback. `stop()` cancels the call; a later `start()` can restart it.
+
+`useIntervalFn.resume()` starts an interval without an immediate callback; repeated
+calls while active have no effect. `pause()` stops it, and resuming starts a full
+new interval. Async callbacks are not awaited or serialized; handle their errors
+and concurrency in the callback.
+
+Delays accept a number, ref, or getter and are read on start/resume. Changing the
+delay alone does not reschedule an active timer; pause and resume an interval to
+apply a new delay. Timeout delays must be finite and non-negative; intervals must
+be finite and positive. Invalid values throw `RangeError` before scheduling.
+The default delay is 1000 ms. Native browser timer limits and throttling apply.
+
+Without `window`, start/resume are no-ops. Scope disposal cancels timers and disables
+retained start/resume controls. These functions do not automatically start after mount.
+
+## Document visibility
+
+```ts
+const visibility = useDocumentVisibility()
+const { pause, resume } = useIntervalFn(() => refresh(), 1000)
+const updateTimer = () => {
+    if (visibility.value === 'visible') resume()
+    else pause()
+}
+onMounted(updateTimer)
+watch(visibility, updateTimer)
+```
+
+Returns a readonly ref of `document.visibilityState` (`visible` or `hidden`).
+Defaults to `visible` during SSR and initial component hydration, then reads the
+actual state and listens for `visibilitychange` after mount. In a standalone effect
+scope it starts immediately when a document is available. The listener is removed
+on scope disposal. With no document, the value remains `visible`.
+
 ## Development
 
 Run from the repository root:
