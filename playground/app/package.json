@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "vue": "^3.5.46",
-    "@henidude/vue-toolkit": "workspace:*"
+    "@henicanan/vue-toolkit": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

@@ -1,4 +1,4 @@
-# @henidude/vue-toolkit
+# @henicanan/vue-toolkit
 
 ## 0.2.0
 

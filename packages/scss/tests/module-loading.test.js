@@ -15,13 +15,13 @@ describe('module loading', () => {
     it('resolves both published entry points through the Sass package importer', () => {
         const consumer = mkdtempSync(join(tmpdir(), 'vue-toolkit-scss-'))
         try {
-            const scope = join(consumer, 'node_modules', '@henidude')
+            const scope = join(consumer, 'node_modules', '@henicanan')
             mkdirSync(scope, { recursive: true })
             symlinkSync(scssRoot, join(scope, 'vue-toolkit-scss'), 'dir')
             const result = compileString(
                 `
-                @use 'pkg:@henidude/vue-toolkit-scss/breakpoints' as bp;
-                @use 'pkg:@henidude/vue-toolkit-scss/mixins' as mx;
+                @use 'pkg:@henicanan/vue-toolkit-scss/breakpoints' as bp;
+                @use 'pkg:@henicanan/vue-toolkit-scss/mixins' as mx;
                 .test { @include bp.up(md) { @include mx.flex(); } }
             `,
                 {

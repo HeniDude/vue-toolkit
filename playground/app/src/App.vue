@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { useDebounce } from '@henidude/vue-toolkit'
+import { useDebounce } from '@henicanan/vue-toolkit'
 
 const search = ref('')
 

@@ -17,7 +17,7 @@ import {
     keyBy,
     deepClone,
     isPlainObject,
-} from '@henidude/vue-toolkit-utils'
+} from '@henicanan/vue-toolkit-utils'
 ```
 
 ## Numbers
@@ -177,13 +177,13 @@ are not suppressed.
 Run from the repository root:
 
 ```bash
-pnpm --filter @henidude/vue-toolkit-utils test
-pnpm --filter @henidude/vue-toolkit-utils typecheck
-pnpm --filter @henidude/vue-toolkit-utils build
-pnpm --filter @henidude/vue-toolkit-utils lint
-pnpm --filter @henidude/vue-toolkit-utils lint:fix
-pnpm --filter @henidude/vue-toolkit-utils format
-pnpm --filter @henidude/vue-toolkit-utils format:check
+pnpm --filter @henicanan/vue-toolkit-utils test
+pnpm --filter @henicanan/vue-toolkit-utils typecheck
+pnpm --filter @henicanan/vue-toolkit-utils build
+pnpm --filter @henicanan/vue-toolkit-utils lint
+pnpm --filter @henicanan/vue-toolkit-utils lint:fix
+pnpm --filter @henicanan/vue-toolkit-utils format
+pnpm --filter @henicanan/vue-toolkit-utils format:check
 ```
 
 Type checking includes the sources, tests (including API type assertions), and

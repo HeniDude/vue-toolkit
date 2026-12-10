@@ -26,14 +26,14 @@ await writeFile(
             type: 'module',
             dependencies: {
                 nuxt: '3.21.11',
-                '@henidude/vue-toolkit': `file:${archive}`,
+                '@henicanan/vue-toolkit': `file:${archive}`,
             },
         },
         null,
         2,
     ),
 )
-await rm(join(fixture, 'node_modules/@henidude/vue-toolkit'), {
+await rm(join(fixture, 'node_modules/@henicanan/vue-toolkit'), {
     recursive: true,
     force: true,
 })

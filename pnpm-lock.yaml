@@ -120,7 +120,7 @@ importers:
 
   playground/app:
     dependencies:
-      '@henidude/vue-toolkit':
+      '@henicanan/vue-toolkit':
         specifier: workspace:*
         version: link:../../packages/vue
       vue:

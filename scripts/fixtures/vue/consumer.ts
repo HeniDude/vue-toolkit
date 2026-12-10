@@ -18,7 +18,7 @@ import {
     useThrottleFn,
     useTimeoutFn,
     useToggle,
-} from '@henidude/vue-toolkit'
+} from '@henicanan/vue-toolkit'
 
 const text = ref('initial')
 const delayed: Readonly<Ref<string>> = useDebounce(() => text.value)

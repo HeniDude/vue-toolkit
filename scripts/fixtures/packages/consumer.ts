@@ -1,5 +1,5 @@
-import { useToggle, useDebounce } from '@henidude/vue-toolkit'
-import { clamp, deepClone, chunk, pick, groupBy } from '@henidude/vue-toolkit-utils'
+import { useToggle, useDebounce } from '@henicanan/vue-toolkit'
+import { clamp, deepClone, chunk, pick, groupBy } from '@henicanan/vue-toolkit-utils'
 import { ref, type Ref } from 'vue'
 
 const toggle: Readonly<Ref<boolean>> = useToggle().value

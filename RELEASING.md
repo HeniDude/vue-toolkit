@@ -1,7 +1,7 @@
 # Releasing packages
 
-The public packages are `@henidude/vue-toolkit`, `@henidude/vue-toolkit-utils`,
-and `@henidude/vue-toolkit-scss`. They have independent versions. The root workspace,
+The public packages are `@henicanan/vue-toolkit`, `@henicanan/vue-toolkit-utils`,
+and `@henicanan/vue-toolkit-scss`. They have independent versions. The root workspace,
 CLI, playground, and compatibility fixtures are private and must not be published.
 Vue and utils are ESM-only; SCSS ships source modules. No playground build runs
 when packing or installing a library.
@@ -36,7 +36,7 @@ Vue and utils rebuild via `prepack`, so manual packing cannot use stale output.
 
 ## Publish manually when explicitly authorized
 
-Before the first release, confirm ownership of the `@henidude` npm scope,
+Before the first release, confirm ownership of the `@henicanan` npm scope,
 package-name availability, authentication, and permission to publish public packages.
 These account-level prerequisites are not checked by local validation.
 

@@ -94,7 +94,7 @@ const main = defineCommand({
 
                 await installPackage(
                     packageManager,
-                    '@henidude/vue-toolkit',
+                    '@henicanan/vue-toolkit',
                     projectRoot,
                 )
             }

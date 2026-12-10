@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createSSRApp, h, version } from 'vue'
 import { renderToString } from '@vue/server-renderer'
-import * as toolkit from '@henidude/vue-toolkit'
+import * as toolkit from '@henicanan/vue-toolkit'
 
 let state
 const app = createSSRApp({

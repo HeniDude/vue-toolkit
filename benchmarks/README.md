@@ -7,8 +7,8 @@ source files or the recorded reports.
 To save only JSON after building:
 
 ```bash
-pnpm --filter @henidude/vue-toolkit build
-pnpm --filter @henidude/vue-toolkit-utils build
+pnpm --filter @henicanan/vue-toolkit build
+pnpm --filter @henicanan/vue-toolkit-utils build
 node --expose-gc scripts/measure.mjs > report.json
 ```
 

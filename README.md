@@ -4,9 +4,9 @@ Monorepo with independent packages for Vue, TypeScript, and SCSS.
 
 | Package                       | Contents                        | Documentation                     |
 | ----------------------------- | ------------------------------- | --------------------------------- |
-| `@henidude/vue-toolkit`       | Vue composables                 | [Vue](packages/vue/README.md)     |
-| `@henidude/vue-toolkit-utils` | Framework-independent utilities | [Utils](packages/utils/README.md) |
-| `@henidude/vue-toolkit-scss`  | Breakpoints and SCSS mixins     | [SCSS](packages/scss/README.md)   |
+| `@henicanan/vue-toolkit`       | Vue composables                 | [Vue](packages/vue/README.md)     |
+| `@henicanan/vue-toolkit-utils` | Framework-independent utilities | [Utils](packages/utils/README.md) |
+| `@henicanan/vue-toolkit-scss`  | Breakpoints and SCSS mixins     | [SCSS](packages/scss/README.md)   |
 
 CLI and playground development is currently on hold. CLI remains part of package
 build checks. The playground is a private development workspace and is excluded
@@ -56,9 +56,9 @@ are kept separate from pass/fail checks because wall-clock results vary by machi
 To run checks for a single package:
 
 ```bash
-pnpm --filter @henidude/vue-toolkit test
-pnpm --filter @henidude/vue-toolkit-utils lint
-pnpm --filter @henidude/vue-toolkit-scss format:check
+pnpm --filter @henicanan/vue-toolkit test
+pnpm --filter @henicanan/vue-toolkit-utils lint
+pnpm --filter @henicanan/vue-toolkit-scss format:check
 ```
 
 ## Performance measurements

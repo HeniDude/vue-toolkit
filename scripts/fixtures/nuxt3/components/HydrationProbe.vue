@@ -9,7 +9,7 @@ import {
     useIntersectionObserver,
     useScrollLock,
     useClipboard,
-} from '@henidude/vue-toolkit'
+} from '@henicanan/vue-toolkit'
 
 const emit = defineEmits<{ event: [] }>()
 const { value: enabled } = useToggle(true)

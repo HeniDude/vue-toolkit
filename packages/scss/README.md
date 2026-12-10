@@ -10,16 +10,16 @@ for the package itself.
 In a bundler with Sass package resolution (such as Vite):
 
 ```scss
-@use '@henidude/vue-toolkit-scss/breakpoints' as bp;
-@use '@henidude/vue-toolkit-scss/mixins' as mx;
+@use '@henicanan/vue-toolkit-scss/breakpoints' as bp;
+@use '@henicanan/vue-toolkit-scss/mixins' as mx;
 ```
 
 For standalone Dart Sass, enable its Node package importer (Dart Sass 1.71+)
 and use `pkg:` URLs:
 
 ```scss
-@use 'pkg:@henidude/vue-toolkit-scss/breakpoints' as bp;
-@use 'pkg:@henidude/vue-toolkit-scss/mixins' as mx;
+@use 'pkg:@henicanan/vue-toolkit-scss/breakpoints' as bp;
+@use 'pkg:@henicanan/vue-toolkit-scss/mixins' as mx;
 ```
 
 ```bash
@@ -43,7 +43,7 @@ Default `$breakpoints` map:
 | `xxl` | `1536px`  |
 
 ```scss
-@use '@henidude/vue-toolkit-scss/breakpoints' as bp;
+@use '@henicanan/vue-toolkit-scss/breakpoints' as bp;
 
 .sidebar {
     @include bp.up(md) {
@@ -73,7 +73,7 @@ compilation error. `bp.get(md)` returns the threshold as a pixel number.
 ### Configuration
 
 ```scss
-@use '@henidude/vue-toolkit-scss/breakpoints' as bp with (
+@use '@henicanan/vue-toolkit-scss/breakpoints' as bp with (
     $breakpoints: (
         mobile: 0,
         tablet: 768px,
@@ -102,7 +102,7 @@ const breakpoints = useBreakpoints({ mobile: 0, tablet: 768, desktop: 1200 })
 ## Flex
 
 ```scss
-@use '@henidude/vue-toolkit-scss/mixins' as mx;
+@use '@henicanan/vue-toolkit-scss/mixins' as mx;
 
 .toolbar {
     @include mx.flex($gap: 1rem, $justify: space-between, $align: center);
@@ -132,7 +132,7 @@ wrap, spacing or other layout properties are implicitly reset.
 ## Line clamp
 
 ```scss
-@use '@henidude/vue-toolkit-scss/mixins' as mx;
+@use '@henicanan/vue-toolkit-scss/mixins' as mx;
 
 .description {
     @include mx.line-clamp(3);
@@ -155,9 +155,9 @@ container and text elements when combining the two.
 From the repository root:
 
 ```bash
-pnpm --filter @henidude/vue-toolkit-scss test
-pnpm --filter @henidude/vue-toolkit-scss format
-pnpm --filter @henidude/vue-toolkit-scss format:check
+pnpm --filter @henicanan/vue-toolkit-scss test
+pnpm --filter @henicanan/vue-toolkit-scss format
+pnpm --filter @henicanan/vue-toolkit-scss format:check
 ```
 
 Tests compile real Sass, including custom configuration, exact media-query bounds,

@@ -1,6 +1,6 @@
 # Vue Toolkit
 
-Vue 3.0+ composables. Import from `@henidude/vue-toolkit` and call inside
+Vue 3.0+ composables. Import from `@henicanan/vue-toolkit` and call inside
 `setup()` to dispose timers and subscriptions automatically. Vue 3.2+ also supports
 calling composables inside an active effect scope.
 
@@ -17,7 +17,7 @@ For Vue 3.2+, an explicit scope also works outside a component:
 
 ```ts
 import { effectScope } from 'vue'
-import { useMediaQuery } from '@henidude/vue-toolkit'
+import { useMediaQuery } from '@henicanan/vue-toolkit'
 
 const scope = effectScope()
 const wide = scope.run(() => useMediaQuery('(min-width: 800px)'))!
@@ -377,10 +377,10 @@ on scope disposal. With no document, the value remains `visible`.
 Run from the repository root:
 
 ```bash
-pnpm --filter @henidude/vue-toolkit lint
-pnpm --filter @henidude/vue-toolkit lint:fix
-pnpm --filter @henidude/vue-toolkit format:check
-pnpm --filter @henidude/vue-toolkit format
+pnpm --filter @henicanan/vue-toolkit lint
+pnpm --filter @henicanan/vue-toolkit lint:fix
+pnpm --filter @henicanan/vue-toolkit format:check
+pnpm --filter @henicanan/vue-toolkit format
 ```
 
 ESLint checks TypeScript sources, tests, and JavaScript configuration files.
@@ -410,7 +410,7 @@ Use named imports in a component's setup, without installing a Nuxt module:
 
 ```vue
 <script setup lang="ts">
-import { useLocalStorage } from '@henidude/vue-toolkit'
+import { useLocalStorage } from '@henicanan/vue-toolkit'
 
 const { value: settings } = useLocalStorage('settings', { theme: 'light' })
 </script>

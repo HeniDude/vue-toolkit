@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from '@vue/server-renderer'
-import { useToggle } from '@henidude/vue-toolkit'
-import { clamp, deepClone, chunk } from '@henidude/vue-toolkit-utils'
+import { useToggle } from '@henicanan/vue-toolkit'
+import { clamp, deepClone, chunk } from '@henicanan/vue-toolkit-utils'
 import { compileString, NodePackageImporter } from 'sass'
 
 assert.equal(clamp(20, 0, 10), 10)
@@ -27,8 +27,8 @@ const options = {
     importers: [new NodePackageImporter(import.meta.dirname)],
     style: 'compressed',
 }
-const modules = `@use 'pkg:@henidude/vue-toolkit-scss/mixins' as mx;
-@use 'pkg:@henidude/vue-toolkit-scss/breakpoints' as bp with ($breakpoints: (sm: 600px, lg: 1000px));`
+const modules = `@use 'pkg:@henicanan/vue-toolkit-scss/mixins' as mx;
+@use 'pkg:@henicanan/vue-toolkit-scss/breakpoints' as bp with ($breakpoints: (sm: 600px, lg: 1000px));`
 assert.equal(compileString(modules, options).css, '')
 const { css } = compileString(
     `${modules}
