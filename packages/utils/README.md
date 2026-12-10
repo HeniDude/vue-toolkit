@@ -4,7 +4,20 @@ Framework-independent TypeScript utilities. No runtime dependencies or Vue impor
 The ESM entry point includes TypeScript declarations and supports tree shaking.
 
 ```ts
-import { clamp, roundTo, uniqueBy, groupBy, pick, omit } from '@henidude/vue-toolkit-utils'
+import {
+    clamp,
+    roundTo,
+    uniqueBy,
+    groupBy,
+    pick,
+    omit,
+    chunk,
+    partition,
+    sortBy,
+    keyBy,
+    deepClone,
+    isPlainObject,
+} from '@henidude/vue-toolkit-utils'
 ```
 
 ## Numbers
@@ -54,6 +67,51 @@ each group. Map keys can be strings, numbers, symbols, objects, or any other val
 Key equality follows `Set` / `Map` (SameValueZero): NaN keys compare equal, positive
 and negative zero share a key, and objects are compared by identity.
 
+### Chunking and partitioning
+
+```ts
+chunk([1, 2, 3, 4, 5], 2) // [[1, 2], [3, 4], [5]]
+partition([1, 2, 3, 4], (value) => value % 2 === 0) // [[2, 4], [1, 3]]
+
+const mixed: (string | number)[] = ['one', 2, 'three']
+const [strings, numbers] = partition(mixed, (value): value is string => typeof value === 'string')
+// strings: string[], numbers: number[]
+```
+
+`chunk(items, size)` returns new arrays in input order. Size must be a positive
+safe integer, including for empty input; otherwise it throws `RangeError`. The
+final chunk may be smaller. Sparse positions are preserved.
+
+`partition(items, predicate)` returns `[matched, unmatched]`, preserving order and
+item references in both arrays. The predicate receives the original item and index.
+Type guards narrow both result arrays; use a guard that fully identifies the type
+it asserts, rather than a partial condition such as "positive number". Sparse holes
+are skipped. Neither function modifies the input.
+
+### Sorting and indexing
+
+```ts
+sortBy(users, 'id') // ascending, new array
+sortBy(users, (user) => user.role, 'desc') // descending, stable for equal keys
+const byId = keyBy(users, 'id') // Map<number, User>
+byId.get(1) // last user with id 1
+```
+
+`sortBy(items, key, order = 'asc')` accepts a string/number-valued property or a
+`(item, index) => string | number` callback. The callback runs once per present item
+before sorting, with the original index. Sorting is stable, including in descending
+order; equal keys retain input order. String comparison follows JavaScript's
+lexicographic UTF-16 ordering, without locale-specific collation. Numbers compare
+numerically. Mixed keys put numbers before strings in ascending order, with the
+reverse in descending order. NaN keys always sort last. Other key types throw
+`TypeError`; orders other than `asc` and `desc` throw `RangeError`.
+
+`keyBy(items, key)` accepts the same property/callback selectors as `groupBy` and
+returns a `Map` with the last item for each key. Updating a duplicate key retains
+that key's first insertion position. Map equality and arbitrary key types work as
+described above. Both functions skip sparse holes, preserve item references, and
+leave the input unchanged.
+
 ## Objects
 
 ```ts
@@ -72,6 +130,47 @@ Copies are shallow, so nested values retain their references. Selected getters
 are evaluated; property descriptors and prototypes are not preserved. Special
 names such as `__proto__` are copied as data properties without changing the
 result's prototype. Inputs are never modified.
+
+### Deep cloning
+
+```ts
+const original = { createdAt: new Date(), items: [{ id: 1 }] }
+const copy = deepClone(original)
+copy.items[0]!.id = 2 // original remains unchanged
+```
+
+`deepClone<T>(value)` wraps the native `structuredClone` API with a consistent
+package export. It supports cycles, repeated references, Date, RegExp, Map, Set,
+ArrayBuffer and typed arrays. Ordinary buffers are copied without transfer or
+detachment. SharedArrayBuffer, when supported, retains shared-memory semantics.
+
+Functions, symbol values, proxies (including Vue reactive proxies), weak
+collections and DOM nodes are unsupported and throw the platform's `DataCloneError`.
+User-defined class prototypes, methods, non-enumerable and symbol-keyed properties,
+property descriptors, and RegExp `lastIndex` are not preserved. Getters can be
+evaluated. Use this for supported data, not for cloning arbitrary class instances;
+the generic return type does not guarantee class methods survive at runtime.
+
+A runtime with native `structuredClone` is required (available in this project's
+Node.js baseline and modern browsers). Missing support throws an explicit error;
+there is no JSON fallback or polyfill. See the [structured clone algorithm](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm)
+for the platform's supported types and limitations.
+
+### Plain objects
+
+```ts
+isPlainObject({ id: 1 }) // true
+isPlainObject(Object.create(null)) // true
+isPlainObject(new Date()) // false
+isPlainObject([]) // false
+```
+
+`isPlainObject(value)` is a type guard from `unknown` to
+`Record<PropertyKey, unknown>`. It accepts ordinary objects, including objects from
+other realms, and null-prototype dictionaries. It rejects class instances and
+objects with custom prototype chains. It does not recursively validate properties
+or distinguish transparent proxies from their targets. Proxy inspection errors
+are not suppressed.
 
 ## Development
 
