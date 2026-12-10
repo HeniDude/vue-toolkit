@@ -1,0 +1,39 @@
+{
+    "name": "@henidude/vue-toolkit-utils",
+    "version": "0.1.0",
+    "description": "Framework-independent TypeScript utilities for Vue Toolkit",
+    "license": "MIT",
+    "type": "module",
+    "sideEffects": false,
+    "files": [
+        "dist"
+    ],
+    "main": "./dist/index.js",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        }
+    },
+    "scripts": {
+        "build": "tsup",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "lint": "eslint . --max-warnings 0",
+        "lint:fix": "eslint . --fix --max-warnings 0",
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "eslint": "^10.16.0",
+        "eslint-config-prettier": "^10.2.0",
+        "prettier": "3.10.2",
+        "tsup": "^8.5.0",
+        "typescript": "^5.9.0",
+        "typescript-eslint": "^8.75.0",
+        "vitest": "^5.1.2"
+    }
+}
