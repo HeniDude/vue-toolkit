@@ -87,3 +87,19 @@ Checks require no additional secrets. The workflow has read-only access to the
 repository contents and does not publish packages. It starts running on GitHub
 once the workflow file is pushed, provided Actions are enabled for the repository.
 Requiring successful CI before merging a PR is configured separately in branch rules.
+
+## Compatibility and releases
+
+`pnpm check:vue` builds the Vue package and checks representative Vue 3 releases
+in isolated installations. Pass an exact version to check one release, for example
+`pnpm check:vue 3.0.0`. `pnpm check:nuxt` verifies a packed consumer in Nuxt 3.21.11.
+Both commands install fixture dependencies under ignored `.cache/` directories.
+The CI workflow runs the Vue version matrix and Nuxt smoke check as separate jobs.
+
+`pnpm check:packages` packs Vue, utils, and SCSS, verifies their file allowlists and
+metadata, installs the archives in a consumer, and checks TypeScript, ESM, SSR, and
+Sass imports. It is included in `pnpm check` and never publishes. CLI is private
+while its development is on hold.
+
+Changesets manages independent public package versions and English changelogs.
+See [release instructions](RELEASING.md). No automated publishing is configured.

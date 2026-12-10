@@ -1,6 +1,8 @@
+import { unmountApp } from './helpers/app'
+import { effectScope } from './helpers/scope'
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createApp, effectScope, h, isReadonly, ref } from 'vue'
+import { createApp, h, isReadonly, ref } from 'vue'
 import { useClipboard } from '../src'
 
 const cleanups: Array<() => void> = []
@@ -163,7 +165,7 @@ describe('useClipboard', () => {
         app.mount(document.createElement('div'))
         expect(state.isSupported.value).toBe(true)
         const result = state.copy('text')
-        app.unmount()
+        unmountApp(app)
         pending.resolve()
         await result
         expect(state.copied.value).toBe(false)

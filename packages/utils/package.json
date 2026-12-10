@@ -24,7 +24,8 @@
         "lint": "eslint . --max-warnings 0",
         "lint:fix": "eslint . --fix --max-warnings 0",
         "format": "prettier --write .",
-        "format:check": "prettier --check ."
+        "format:check": "prettier --check .",
+        "prepack": "pnpm build"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
@@ -36,5 +37,17 @@
         "typescript": "^5.9.0",
         "typescript-eslint": "^8.75.0",
         "vitest": "^5.1.2"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/HeniDude/vue-toolkit.git",
+        "directory": "packages/utils"
+    },
+    "homepage": "https://github.com/HeniDude/vue-toolkit/tree/main/packages/utils#readme",
+    "bugs": {
+        "url": "https://github.com/HeniDude/vue-toolkit/issues"
+    },
+    "publishConfig": {
+        "access": "public"
     }
 }

@@ -1,4 +1,4 @@
-import { toValue, type MaybeRefOrGetter } from 'vue'
+import { toValue, type MaybeRefOrGetter } from '../../internal/vue-compat'
 import { useEventListener } from '../use-event-listener'
 
 type Target = MaybeRefOrGetter<Element | null | undefined>

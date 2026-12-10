@@ -1,5 +1,4 @@
-import { getCurrentScope, onScopeDispose, toValue, type MaybeRefOrGetter } from 'vue'
-
+import { onDispose, toValue, type MaybeRefOrGetter } from '../../internal/vue-compat'
 /** Schedules the latest arguments after a quiet period. Calls return void; flush returns the result. */
 export function useDebounceFn<Args extends unknown[], Result>(
     callback: (...args: Args) => Result,
@@ -26,7 +25,7 @@ export function useDebounceFn<Args extends unknown[], Result>(
         timer = setTimeout(flush, Math.max(0, toValue(delay)))
     }
 
-    if (getCurrentScope()) onScopeDispose(cancel)
+    onDispose(cancel)
 
     return Object.assign(debounced, { cancel, flush })
 }

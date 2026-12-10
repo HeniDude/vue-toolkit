@@ -19,7 +19,25 @@
         "vitest": "^5.1.2"
     },
     "exports": {
-        "./mixins": "./mixins/_index.scss",
-        "./breakpoints": "./breakpoints/_index.scss"
+        "./mixins": {
+            "sass": "./mixins/_index.scss",
+            "default": "./mixins/_index.scss"
+        },
+        "./breakpoints": {
+            "sass": "./breakpoints/_index.scss",
+            "default": "./breakpoints/_index.scss"
+        }
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/HeniDude/vue-toolkit.git",
+        "directory": "packages/scss"
+    },
+    "homepage": "https://github.com/HeniDude/vue-toolkit/tree/main/packages/scss#readme",
+    "bugs": {
+        "url": "https://github.com/HeniDude/vue-toolkit/issues"
+    },
+    "publishConfig": {
+        "access": "public"
     }
 }

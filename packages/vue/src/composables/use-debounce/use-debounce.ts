@@ -1,17 +1,10 @@
-import {
-    type MaybeRefOrGetter,
-    onScopeDispose,
-    type ShallowRef,
-    shallowRef,
-    toValue,
-    watch,
-    shallowReadonly,
-} from 'vue'
+import { onDispose, toValue, type MaybeRefOrGetter } from '../../internal/vue-compat'
+import { type Ref, shallowRef, watch, shallowReadonly } from 'vue'
 
 export function useDebounce<T>(
     source: MaybeRefOrGetter<T>,
     delay: MaybeRefOrGetter<number> = 300,
-): Readonly<ShallowRef<T>> {
+): Readonly<Ref<T>> {
     const debouncedValue = shallowRef<T>(toValue(source))
 
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -30,11 +23,11 @@ export function useDebounce<T>(
         },
     )
 
-    onScopeDispose(() => {
+    onDispose(() => {
         if (timer) {
             clearTimeout(timer)
         }
     })
 
-    return shallowReadonly(debouncedValue)
+    return shallowReadonly(debouncedValue) as Readonly<Ref<T>>
 }

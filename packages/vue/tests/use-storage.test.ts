@@ -1,7 +1,9 @@
+import { unmountApp } from './helpers/app'
+import { effectScope } from './helpers/scope'
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApp, createSSRApp, effectScope, h, isReadonly, nextTick, ref, watch } from 'vue'
-import { renderToString } from 'vue/server-renderer'
+import { createApp, createSSRApp, h, isReadonly, nextTick, ref, watch } from 'vue'
+import { renderToString } from '@vue/server-renderer'
 import { useLocalStorage, useSessionStorage } from '../src'
 
 const cleanups: Array<() => void> = []
@@ -348,13 +350,13 @@ describe('storage failures and lifecycle', () => {
                 return () => h('span', String(state.value.value))
             },
         })
-        cleanups.push(() => app.unmount())
+        cleanups.push(() => unmountApp(app))
         const host = document.createElement('div')
         document.body.append(host)
         app.mount(host)
         await nextTick()
         expect(host.textContent).toBe('5')
-        app.unmount()
+        unmountApp(app)
         state.value.value = 8
         expect(localStorage.getItem('key')).toBe('5')
         storageEvent(localStorage, 'key', '9')
@@ -369,7 +371,7 @@ describe('storage failures and lifecycle', () => {
                 return () => h('div')
             },
         })
-        cleanups.push(() => app.unmount())
+        cleanups.push(() => unmountApp(app))
         app.mount(document.createElement('div'))
         expect(get).not.toHaveBeenCalled()
     })
@@ -391,7 +393,7 @@ describe('storage failures and lifecycle', () => {
         document.body.append(host)
         const warn = vi.spyOn(console, 'warn')
         const app = createSSRApp(component)
-        cleanups.push(() => app.unmount())
+        cleanups.push(() => unmountApp(app))
         app.mount(host)
         await nextTick()
         expect(initialValues).toEqual([0, 0])

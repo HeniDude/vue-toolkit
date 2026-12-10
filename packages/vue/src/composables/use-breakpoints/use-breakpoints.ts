@@ -1,8 +1,15 @@
-import { toValue, type MaybeRefOrGetter } from 'vue'
+import { toValue, type MaybeRefOrGetter } from '../../internal/vue-compat'
+import type { Ref } from 'vue'
 import { useMediaQuery } from '../use-media-query'
 
 /** Named pixel thresholds. greaterOrEqual is inclusive; smaller and between's upper bound are exclusive. */
-export function useBreakpoints<K extends string>(breakpoints: MaybeRefOrGetter<Record<K, number>>) {
+export function useBreakpoints<K extends string>(
+    breakpoints: MaybeRefOrGetter<Record<K, number>>,
+): {
+    greaterOrEqual: (key: K) => Readonly<Ref<boolean>>
+    smaller: (key: K) => Readonly<Ref<boolean>>
+    between: (min: K, max: K) => Readonly<Ref<boolean>>
+} {
     function threshold(key: K) {
         const value = toValue(breakpoints)[key]
         if (!Number.isFinite(value) || value < 0) {

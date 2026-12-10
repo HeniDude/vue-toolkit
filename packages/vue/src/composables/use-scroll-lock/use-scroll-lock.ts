@@ -1,13 +1,11 @@
+import { onDispose, toValue, type MaybeRefOrGetter } from '../../internal/vue-compat'
+import type { Ref } from 'vue'
 import {
     getCurrentInstance,
-    getCurrentScope,
     onMounted,
-    onScopeDispose,
     readonly,
     shallowRef,
-    toValue,
     watch,
-    type MaybeRefOrGetter,
     type WatchStopHandle,
 } from 'vue'
 
@@ -51,15 +49,24 @@ export function useScrollLock(
     target: MaybeRefOrGetter<HTMLElement | null | undefined> = () =>
         typeof document === 'undefined' ? undefined : document.body,
     initialValue = false,
-) {
+): {
+    isLocked: Readonly<Ref<boolean>>
+    lock: () => void
+    unlock: () => void
+    stop: () => void
+} {
     const isLocked = shallowRef(initialValue)
     let stopWatch: WatchStopHandle | undefined
     let stopped = false
 
     function start() {
         if (stopped) return
+        const sources: [() => HTMLElement | null | undefined, Ref<boolean>] = [
+            () => toValue(target),
+            isLocked,
+        ]
         stopWatch = watch(
-            [() => toValue(target), isLocked],
+            sources,
             ([element, locked], _, onCleanup) => {
                 if (element && locked) onCleanup(acquire(element))
             },
@@ -83,7 +90,7 @@ export function useScrollLock(
 
     if (getCurrentInstance()) onMounted(start)
     else start()
-    if (getCurrentScope()) onScopeDispose(stop)
+    onDispose(stop)
 
     return { isLocked: readonly(isLocked), lock, unlock, stop }
 }

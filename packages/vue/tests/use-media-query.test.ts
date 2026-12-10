@@ -1,6 +1,8 @@
+import { unmountApp } from './helpers/app'
+import { effectScope } from './helpers/scope'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createRenderer, createSSRApp, effectScope, h, isReadonly, nextTick, ref } from 'vue'
-import { renderToString } from 'vue/server-renderer'
+import { createRenderer, createSSRApp, h, isReadonly, nextTick, ref } from 'vue'
+import { renderToString } from '@vue/server-renderer'
 import { useBreakpoints, useMediaQuery } from '../src'
 
 function mockMedia() {
@@ -56,7 +58,7 @@ describe('useMediaQuery', () => {
         app.mount({})
         expect(matchMedia).toHaveBeenCalledExactlyOnceWith('screen')
         const remove = vi.spyOn(lists[0]!, 'removeEventListener')
-        app.unmount()
+        unmountApp(app)
         expect(remove).toHaveBeenCalledOnce()
     })
 

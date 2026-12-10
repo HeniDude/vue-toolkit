@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createSSRApp, h, shallowRef } from 'vue'
-import { renderToString } from 'vue/server-renderer'
+import { renderToString } from '@vue/server-renderer'
 import { useClickOutside, useKeydown, useResizeObserver, useScrollLock } from '../src'
 
 describe('DOM composables on the server', () => {

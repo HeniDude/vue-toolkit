@@ -1,6 +1,8 @@
+import { unmountApp } from './helpers/app'
+import { effectScope } from './helpers/scope'
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createApp, effectScope, h, isReadonly, nextTick, ref, shallowRef } from 'vue'
+import { createApp, h, isReadonly, nextTick, ref, shallowRef } from 'vue'
 import { useIntersectionObserver } from '../src'
 
 const cleanups: Array<() => void> = []
@@ -179,7 +181,7 @@ describe('useIntersectionObserver', () => {
         app.mount(document.createElement('div'))
         await nextTick()
         expect(observers).toHaveLength(1)
-        app.unmount()
+        unmountApp(app)
         expect(observers[0]!.disconnect).toHaveBeenCalledOnce()
     })
 
@@ -193,6 +195,6 @@ describe('useIntersectionObserver', () => {
         })
         app.mount(document.createElement('div'))
         expect(observers).toHaveLength(0)
-        app.unmount()
+        unmountApp(app)
     })
 })

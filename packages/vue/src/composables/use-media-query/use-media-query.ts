@@ -1,13 +1,5 @@
-import {
-    getCurrentInstance,
-    onMounted,
-    readonly,
-    shallowRef,
-    toValue,
-    watch,
-    type MaybeRefOrGetter,
-    type Ref,
-} from 'vue'
+import { toValue, type MaybeRefOrGetter } from '../../internal/vue-compat'
+import { getCurrentInstance, onMounted, readonly, shallowRef, watch, type Ref } from 'vue'
 
 /** False on the server and during hydration; starts observing after component mount. */
 export function useMediaQuery(query: MaybeRefOrGetter<string>): Readonly<Ref<boolean>> {

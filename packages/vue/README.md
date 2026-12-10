@@ -1,7 +1,8 @@
 # Vue Toolkit
 
-Vue 3.3+ composables. Import from `@henidude/vue-toolkit` and call inside
-`setup()` or an active effect scope to dispose timers and subscriptions automatically.
+Vue 3.0+ composables. Import from `@henidude/vue-toolkit` and call inside
+`setup()` to dispose timers and subscriptions automatically. Vue 3.2+ also supports
+calling composables inside an active effect scope.
 
 ## State
 
@@ -345,3 +346,42 @@ pnpm --filter @henidude/vue-toolkit format
 ESLint checks TypeScript sources, tests, and JavaScript configuration files.
 Prettier formats the package, including JSON and Markdown. Generated `dist` and
 coverage files are excluded. Both configurations are local to this package.
+
+## Compatibility
+
+The peer dependency is `vue: ^3.0.0`. CI runs the full test suite, source type checks,
+packed declaration checks, and an ESM SSR consumer against Vue 3.0.0, 3.1.0, 3.2.0,
+3.3.0, 3.4.0, 3.5.0, and 3.5.46. These are representative releases, not every patch.
+The package is ESM-only and targets ES2022; older browsers need application-level
+transpilation and any required browser API polyfills.
+
+Vue 3.0/3.1 uses component unmount for automatic cleanup because native effect scopes
+are unavailable. Use composables synchronously inside `setup()` on those versions.
+Outside a component or active scope, call the returned cleanup controls yourself.
+`useDebounce` has no explicit stop control and should be used inside a component or scope.
+
+Vue 3.0.0, 3.1.0, and 3.2.0 contain an upstream `HostElement` generic constraint error with
+modern TypeScript. The consumer check tolerates only that exact Vue dependency
+diagnostic; library declarations remain checked. Applications using these old Vue
+types may need `skipLibCheck: true` or a newer Vue patch.
+
+### Nuxt 3
+
+Use named imports in a component's setup, without installing a Nuxt module:
+
+```vue
+<script setup lang="ts">
+import { useLocalStorage } from '@henidude/vue-toolkit'
+
+const { value: settings } = useLocalStorage('settings', { theme: 'light' })
+</script>
+
+<template>
+    <p>{{ settings.theme }}</p>
+</template>
+```
+
+A separate CI fixture installs the packed package in Nuxt 3.21.11 and checks its
+production client/server build and prerendered SSR output. It does not claim to test
+every Nuxt 3 release or browser hydration. Browser-dependent state uses its documented
+SSR default and initializes after mount. No automatic imports or Nuxt module are provided.

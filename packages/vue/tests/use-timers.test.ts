@@ -1,6 +1,7 @@
+import { effectScope } from './helpers/scope'
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { effectScope, isReadonly, ref } from 'vue'
+import { isReadonly, ref } from 'vue'
 import { useIntervalFn, useTimeoutFn } from '../src'
 
 const cleanups: Array<() => void> = []

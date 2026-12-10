@@ -1,13 +1,11 @@
+import { onDispose, toValue, type MaybeRefOrGetter } from '../../internal/vue-compat'
+import type { Ref } from 'vue'
 import {
     getCurrentInstance,
-    getCurrentScope,
     onMounted,
-    onScopeDispose,
     readonly,
     shallowRef,
-    toValue,
     watch,
-    type MaybeRefOrGetter,
     type WatchStopHandle,
 } from 'vue'
 
@@ -16,7 +14,11 @@ export function useResizeObserver(
     target: MaybeRefOrGetter<Element | null | undefined>,
     callback?: ResizeObserverCallback,
     options: ResizeObserverOptions = {},
-) {
+): {
+    width: Readonly<Ref<number | undefined>>
+    height: Readonly<Ref<number | undefined>>
+    stop: () => void
+} {
     const width = shallowRef<number>()
     const height = shallowRef<number>()
     let stopWatch: WatchStopHandle | undefined
@@ -59,7 +61,7 @@ export function useResizeObserver(
 
     if (getCurrentInstance()) onMounted(start)
     else start()
-    if (getCurrentScope()) onScopeDispose(stop)
+    onDispose(stop)
 
     return { width: readonly(width), height: readonly(height), stop }
 }

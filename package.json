@@ -15,13 +15,20 @@
     "test": "pnpm -r --if-present test",
     "lint": "pnpm -r --if-present lint",
     "format:check": "pnpm -r --if-present format:check",
-    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm check:bundle",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm check:bundle && pnpm check:packages",
     "check:bundle": "node scripts/check-bundle.mjs",
     "measure": "pnpm --filter @henidude/vue-toolkit build && pnpm --filter @henidude/vue-toolkit-utils build && node --expose-gc scripts/measure.mjs",
     "measure:dom": "pnpm --filter @henidude/vue-toolkit build && node --expose-gc scripts/measure-dom.mjs",
-    "clean": "pnpm -r --if-present clean"
+    "clean": "pnpm -r --if-present clean",
+    "changeset": "changeset",
+    "version:packages": "changeset version",
+    "check:vue": "pnpm --filter @henidude/vue-toolkit build && node scripts/check-vue-compat.mjs",
+    "check:nuxt": "pnpm --filter @henidude/vue-toolkit build && node scripts/check-nuxt-compat.mjs",
+    "check:packages": "node scripts/check-packages.mjs"
   },
   "devDependencies": {
-    "esbuild": "^0.27.7"
+    "@changesets/cli": "^3.1.0",
+    "esbuild": "^0.27.7",
+    "prettier": "3.10.2"
   }
 }

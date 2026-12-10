@@ -1,6 +1,8 @@
+import { unmountApp } from './helpers/app'
+import { effectScope } from './helpers/scope'
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createApp, effectScope, h, isReadonly } from 'vue'
+import { createApp, h, isReadonly } from 'vue'
 import { useDocumentVisibility } from '../src'
 
 afterEach(() => {
@@ -36,7 +38,7 @@ describe('useDocumentVisibility', () => {
         })
         app.mount(document.createElement('div'))
         expect(visibility.value).toBe('hidden')
-        app.unmount()
+        unmountApp(app)
         state.mockReturnValue('visible')
         document.dispatchEvent(new Event('visibilitychange'))
         expect(visibility.value).toBe('hidden')

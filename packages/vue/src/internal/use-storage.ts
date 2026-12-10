@@ -1,14 +1,11 @@
+import { onDispose, toValue, type MaybeRefOrGetter } from './vue-compat'
 import {
     getCurrentInstance,
-    getCurrentScope,
     onMounted,
-    onScopeDispose,
     readonly,
     ref,
     shallowRef,
-    toValue,
     watch,
-    type MaybeRefOrGetter,
     type Ref,
     type WatchStopHandle,
 } from 'vue'
@@ -23,13 +20,21 @@ export interface UseStorageOptions<T> {
     serializer?: StorageSerializer<T>
 }
 
+export interface UseStorageReturn<T> {
+    value: Ref<T>
+    error: Readonly<Ref<Error | undefined>>
+    isSupported: Readonly<Ref<boolean>>
+    remove: () => void
+    stop: () => void
+}
+
 /** Shared implementation; not part of the public composable exports. */
 export function useStorage<T>(
     type: 'localStorage' | 'sessionStorage',
     key: MaybeRefOrGetter<string>,
     initialValue: T,
     options: UseStorageOptions<T>,
-) {
+): UseStorageReturn<T> {
     const error = shallowRef<Error>()
     const isSupported = shallowRef(false)
     const serializer: StorageSerializer<T> = options.serializer ?? {
@@ -161,7 +166,7 @@ export function useStorage<T>(
 
     if (getCurrentInstance()) onMounted(start)
     else start()
-    if (getCurrentScope()) onScopeDispose(stop)
+    onDispose(stop)
 
     return { value, error: readonly(error), isSupported: readonly(isSupported), remove, stop }
 }

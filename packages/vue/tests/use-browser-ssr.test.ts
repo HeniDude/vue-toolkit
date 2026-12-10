@@ -1,6 +1,7 @@
+import { effectScope } from './helpers/scope'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createSSRApp, effectScope, h } from 'vue'
-import { renderToString } from 'vue/server-renderer'
+import { createSSRApp, h } from 'vue'
+import { renderToString } from '@vue/server-renderer'
 import { useClipboard, useIntersectionObserver, useLocalStorage, useSessionStorage } from '../src'
 
 afterEach(() => {

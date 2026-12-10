@@ -1,4 +1,5 @@
-import { getCurrentScope, isRef, onScopeDispose, toValue, watch, type MaybeRefOrGetter } from 'vue'
+import { onDispose, toValue, type MaybeRefOrGetter } from '../../internal/vue-compat'
+import { isRef, watch } from 'vue'
 
 type Target<T> = MaybeRefOrGetter<T | null | undefined>
 
@@ -45,7 +46,7 @@ export function useEventListener(
             stopped = true
             target.removeEventListener(event, handler, resolvedOptions)
         }
-        if (getCurrentScope()) onScopeDispose(stop)
+        onDispose(stop)
         return stop
     }
 
@@ -59,6 +60,6 @@ export function useEventListener(
         { immediate: true, flush: 'post' },
     )
 
-    if (getCurrentScope()) onScopeDispose(stop)
+    onDispose(stop)
     return stop
 }

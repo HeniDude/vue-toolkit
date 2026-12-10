@@ -1,6 +1,8 @@
+import { unmountApp } from './helpers/app'
+import { effectScope } from './helpers/scope'
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createApp, effectScope, h, isReadonly, nextTick, ref, shallowRef } from 'vue'
+import { createApp, h, isReadonly, nextTick, ref, shallowRef } from 'vue'
 import { useClickOutside, useKeydown, useResizeObserver, useScrollLock } from '../src'
 
 const cleanups: Array<() => void> = []
@@ -320,7 +322,7 @@ describe('component lifecycle', () => {
                 return () => h('div', { ref: target })
             },
         })
-        cleanups.push(() => app.unmount())
+        cleanups.push(() => unmountApp(app))
         app.mount(element())
         await nextTick()
         expect(document.body.style.overflow).toBe('hidden')
@@ -329,7 +331,7 @@ describe('component lifecycle', () => {
         key(window)
         expect(outside).toHaveBeenCalledOnce()
         expect(keydown).toHaveBeenCalledOnce()
-        app.unmount()
+        unmountApp(app)
         pointer(document.body)
         key(window)
         expect(outside).toHaveBeenCalledOnce()
@@ -347,7 +349,7 @@ describe('component lifecycle', () => {
                 return () => h('div')
             },
         })
-        cleanups.push(() => app.unmount())
+        cleanups.push(() => unmountApp(app))
         app.mount(element())
         expect(document.body.style.overflow).toBe('')
         expect(observers).toHaveLength(0)

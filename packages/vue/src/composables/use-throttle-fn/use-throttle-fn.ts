@@ -1,5 +1,4 @@
-import { getCurrentScope, onScopeDispose, toValue, type MaybeRefOrGetter } from 'vue'
-
+import { onDispose, toValue, type MaybeRefOrGetter } from '../../internal/vue-compat'
 /** Runs immediately, then at most once per interval, retaining the latest trailing call. */
 export function useThrottleFn<Args extends unknown[], Result>(
     callback: (...args: Args) => Result,
@@ -37,7 +36,7 @@ export function useThrottleFn<Args extends unknown[], Result>(
         }
     }
 
-    if (getCurrentScope()) onScopeDispose(cancel)
+    onDispose(cancel)
 
     return Object.assign(throttled, { cancel })
 }

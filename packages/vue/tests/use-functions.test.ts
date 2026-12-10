@@ -1,5 +1,6 @@
+import { effectScope } from './helpers/scope'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { effectScope, isReadonly, ref } from 'vue'
+import { isReadonly, ref } from 'vue'
 import { useDebounceFn, useThrottleFn, useToggle } from '../src'
 
 afterEach(() => {

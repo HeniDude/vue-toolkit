@@ -1,14 +1,11 @@
+import { onDispose, toValue, type MaybeRefOrGetter } from '../../internal/vue-compat'
 import {
     getCurrentInstance,
-    getCurrentScope,
     onMounted,
-    onScopeDispose,
     readonly,
     shallowReadonly,
     shallowRef,
-    toValue,
     watch,
-    type MaybeRefOrGetter,
     type Ref,
     type WatchStopHandle,
 } from 'vue'
@@ -37,16 +34,22 @@ export function useIntersectionObserver(
 
     function start() {
         if (stopped) return
+        const sources: [
+            () => Element | null | undefined,
+            () => Element | Document | null,
+            () => string,
+            () => number | number[],
+        ] = [
+            () => toValue(target),
+            () => toValue(options.root) ?? null,
+            () => toValue(options.rootMargin ?? '0px'),
+            () => {
+                const threshold = toValue(options.threshold ?? 0)
+                return Array.isArray(threshold) ? [...threshold] : threshold
+            },
+        ]
         stopWatch = watch(
-            [
-                () => toValue(target),
-                () => toValue(options.root) ?? null,
-                () => toValue(options.rootMargin ?? '0px'),
-                () => {
-                    const threshold = toValue(options.threshold ?? 0)
-                    return Array.isArray(threshold) ? [...threshold] : threshold
-                },
-            ],
+            sources,
             ([element, root, rootMargin, threshold], _, onCleanup) => {
                 isIntersecting.value = false
                 entry.value = undefined
@@ -84,7 +87,7 @@ export function useIntersectionObserver(
 
     if (getCurrentInstance()) onMounted(start)
     else start()
-    if (getCurrentScope()) onScopeDispose(stop)
+    onDispose(stop)
 
     return {
         isIntersecting: readonly(isIntersecting),

@@ -1,5 +1,6 @@
+import { effectScope } from './helpers/scope'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { effectScope, nextTick, ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { useDebounce } from '../src/composables/use-debounce/use-debounce'
 
 describe('useDebounce', () => {

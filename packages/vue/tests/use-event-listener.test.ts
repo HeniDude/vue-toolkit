@@ -1,5 +1,6 @@
+import { effectScope } from './helpers/scope'
 import { describe, expect, it, vi } from 'vitest'
-import { effectScope, nextTick, readonly, shallowRef } from 'vue'
+import { nextTick, readonly, shallowRef } from 'vue'
 import { useEventListener } from '../src'
 
 describe('useEventListener', () => {

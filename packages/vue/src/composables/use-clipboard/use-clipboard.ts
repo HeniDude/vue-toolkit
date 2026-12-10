@@ -1,19 +1,18 @@
-import {
-    getCurrentInstance,
-    getCurrentScope,
-    onMounted,
-    onScopeDispose,
-    readonly,
-    shallowRef,
-    toValue,
-    type MaybeRefOrGetter,
-} from 'vue'
+import { onDispose, toValue, type MaybeRefOrGetter } from '../../internal/vue-compat'
+import type { Ref } from 'vue'
+import { getCurrentInstance, onMounted, readonly, shallowRef } from 'vue'
 
 export interface UseClipboardOptions {
     copiedDuration?: number
 }
 
-export function useClipboard(options: UseClipboardOptions = {}) {
+export function useClipboard(options: UseClipboardOptions = {}): {
+    copy: (text: MaybeRefOrGetter<string>) => Promise<boolean>
+    copied: Readonly<Ref<boolean>>
+    isSupported: Readonly<Ref<boolean>>
+    error: Readonly<Ref<Error | undefined>>
+    stop: () => void
+} {
     const duration = options.copiedDuration ?? 1500
     if (!Number.isFinite(duration) || duration < 0) {
         throw new RangeError('copiedDuration must be a non-negative finite number')
@@ -80,7 +79,7 @@ export function useClipboard(options: UseClipboardOptions = {}) {
 
     if (getCurrentInstance()) onMounted(checkSupport)
     else checkSupport()
-    if (getCurrentScope()) onScopeDispose(stop)
+    onDispose(stop)
 
     return {
         copy,
