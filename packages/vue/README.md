@@ -54,6 +54,93 @@ For SSR, pass browser globals through a guarded getter:
 useEventListener(() => (typeof window === 'undefined' ? undefined : window), 'resize', onResize)
 ```
 
+## Outside clicks
+
+```ts
+const panel = ref<HTMLElement | null>(null)
+const trigger = ref<HTMLElement | null>(null)
+const enabled = ref(true)
+const stop = useClickOutside(panel, () => closeMenu(), {
+    ignore: [trigger],
+    enabled,
+})
+```
+
+Listens for `pointerdown` in capture phase on the target's owner document. Handles
+mouse, touch, and pen input. Descendants and ignored elements are detected through
+the event's composed path, including open shadow DOM. Closed shadow roots hide
+their internal elements: pass the host as the target or ignored element.
+Targets and ignored elements accept an element, nullable ref, or getter. The ignore
+array and `enabled` also accept refs or getters. A missing target never fires the
+handler. Target document changes rebind the listener after rendering. `stop()` is permanent.
+
+## Keyboard shortcuts
+
+```ts
+const stopEscape = useKeydown('Escape', () => closeMenu())
+const stopSave = useKeydown(['s', 'Enter'], () => save(), {
+    ctrl: true,
+    preventDefault: true,
+    ignoreEditable: true,
+    repeat: false,
+})
+```
+
+Keys accept a string, array, ref, or getter and match `KeyboardEvent.key`.
+Single-character keys are case-insensitive; named keys such as `Escape` are exact.
+Modifiers (`ctrl`, `alt`, `shift`, `meta`) must match exactly and default to `false`.
+Set `meta: true` instead of `ctrl: true` for a Command shortcut.
+
+The default target is `window`; `target` can be a window, document, HTML element,
+nullable ref, or getter. Reactive target changes rebind after rendering. Repeated
+events and editable controls are allowed by default. `repeat: false` skips repeats;
+`ignoreEditable: true` skips inputs, textareas, selects, and contenteditable elements.
+IME composition is always ignored. `preventDefault` applies only to matching events.
+The returned function permanently stops the listener.
+
+## Scroll locking
+
+```ts
+const { isLocked, lock, unlock, stop } = useScrollLock()
+lock()
+unlock()
+
+// Lock a specific element immediately after mount:
+const panelLock = useScrollLock(panel, true)
+```
+
+Defaults to `document.body`, initially unlocked. The target accepts an HTML element,
+nullable ref, or getter. `isLocked` is a readonly ref of the requested lock state;
+style changes follow rendering, so a missing target can be locked when it appears.
+In components, locking starts after mount. On the server it has no DOM effects.
+
+Multiple instances share a lock counter for each element. The last release restores
+the original inline overflow values and priorities, preserving unrelated styles.
+`stop()` releases this instance's lock, resets its state, and disables future calls
+to `lock()`. Scope disposal does the same. Scroll locking uses `overflow: hidden`;
+it does not compensate for scrollbar width or prevent touch gestures separately.
+
+## Element resizing
+
+```ts
+const panel = ref<HTMLElement | null>(null)
+const { width, height, stop } = useResizeObserver(panel)
+
+// Optional native callback and observation options:
+useResizeObserver(panel, (entries) => updateLayout(entries), { box: 'border-box' })
+```
+
+Accepts an element, nullable ref, or getter. Observation starts after component mount,
+or immediately in a standalone effect scope. Changing the target disconnects the
+previous observer after rendering and resets the dimensions to `undefined`.
+`width` and `height` are readonly refs, populated from `entry.contentRect` after the
+first notification. They always describe the content box in CSS pixels, even when
+the `box` option selects another box to observe.
+
+SSR and browsers without `ResizeObserver` leave dimensions undefined. No polyfill
+is included. `stop()` permanently disconnects and keeps the last reported dimensions;
+scope disposal also disconnects. Notifications from a disconnected observer are ignored.
+
 ## Media queries and breakpoints
 
 ```ts
