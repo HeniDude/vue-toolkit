@@ -26,15 +26,13 @@ export function useThrottleFn<Args extends unknown[], Result>(
 
     function throttled(...args: Args): void {
         pending = args
-        const remaining = lastCall === undefined
-            ? 0
-            : Math.max(0, toValue(delay)) - (Date.now() - lastCall)
+        const remaining =
+            lastCall === undefined ? 0 : Math.max(0, toValue(delay)) - (Date.now() - lastCall)
 
         if (remaining <= 0) {
             if (timer !== undefined) clearTimeout(timer)
             invoke()
-        }
-        else if (timer === undefined) {
+        } else if (timer === undefined) {
             timer = setTimeout(invoke, remaining)
         }
     }

@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, isReadonly, ref } from 'vue'
 import { useDebounceFn, useThrottleFn, useToggle } from '../src'
 
-afterEach(() => { vi.useRealTimers() })
+afterEach(() => {
+    vi.useRealTimers()
+})
 
 describe('useToggle', () => {
     it('exposes readonly, independent state and explicit actions', () => {

@@ -1,5 +1,12 @@
-import {type MaybeRefOrGetter, onScopeDispose, type ShallowRef, shallowRef, toValue, watch, shallowReadonly} from "vue";
-
+import {
+    type MaybeRefOrGetter,
+    onScopeDispose,
+    type ShallowRef,
+    shallowRef,
+    toValue,
+    watch,
+    shallowReadonly,
+} from 'vue'
 
 export function useDebounce<T>(
     source: MaybeRefOrGetter<T>,
@@ -20,7 +27,7 @@ export function useDebounce<T>(
                 debouncedValue.value = value
                 timer = undefined
             }, toValue(delay))
-        }
+        },
     )
 
     onScopeDispose(() => {

@@ -36,9 +36,14 @@ reschedule an existing timer. Use arrow callbacks or bind methods that need `thi
 
 ```ts
 const button = ref<HTMLButtonElement | null>(null)
-const stop = useEventListener(button, 'click', (event) => {
-    console.log(event.clientX)
-}, { passive: true })
+const stop = useEventListener(
+    button,
+    'click',
+    (event) => {
+        console.log(event.clientX)
+    },
+    { passive: true },
+)
 ```
 
 Accepts an EventTarget, nullable ref, or getter. Reactive target changes rebind the
@@ -46,7 +51,7 @@ listener after rendering. `stop()` permanently removes the listener and watcher.
 For SSR, pass browser globals through a guarded getter:
 
 ```ts
-useEventListener(() => typeof window === 'undefined' ? undefined : window, 'resize', onResize)
+useEventListener(() => (typeof window === 'undefined' ? undefined : window), 'resize', onResize)
 ```
 
 ## Media queries and breakpoints
@@ -79,3 +84,18 @@ const debouncedSearch = useDebounce(search, 300)
 
 Accepts a value, ref or getter. Returns its initial value immediately and delays
 subsequent updates. Observes replacements, not deep object mutations.
+
+## Development
+
+Run from the repository root:
+
+```bash
+pnpm --filter @henidude/vue-toolkit lint
+pnpm --filter @henidude/vue-toolkit lint:fix
+pnpm --filter @henidude/vue-toolkit format:check
+pnpm --filter @henidude/vue-toolkit format
+```
+
+ESLint checks TypeScript sources, tests, and JavaScript configuration files.
+Prettier formats the package, including JSON and Markdown. Generated `dist` and
+coverage files are excluded. Both configurations are local to this package.

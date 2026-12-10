@@ -14,7 +14,9 @@ function mockMedia() {
     return { lists, matchMedia }
 }
 
-afterEach(() => { vi.unstubAllGlobals() })
+afterEach(() => {
+    vi.unstubAllGlobals()
+})
 
 describe('useMediaQuery', () => {
     it('does not access matchMedia during server rendering', async () => {
@@ -33,9 +35,16 @@ describe('useMediaQuery', () => {
         const { lists, matchMedia } = mockMedia()
         // A minimal host renderer exercises Vue lifecycle hooks without a DOM dependency.
         const renderer = createRenderer<object, object>({
-            patchProp() {}, insert() {}, remove() {}, setText() {}, setElementText() {},
-            createElement: () => ({}), createText: () => ({}), createComment: () => ({}),
-            parentNode: () => null, nextSibling: () => null,
+            patchProp() {},
+            insert() {},
+            remove() {},
+            setText() {},
+            setElementText() {},
+            createElement: () => ({}),
+            createText: () => ({}),
+            createComment: () => ({}),
+            parentNode: () => null,
+            nextSibling: () => null,
         })
         const app = renderer.createApp({
             setup() {
@@ -111,12 +120,15 @@ describe('useBreakpoints', () => {
             breakpoints.between('sm', 'lg')
         })
         expect(matchMedia.mock.calls).toEqual([
-            ['(min-width: 640px)'], ['(width < 1024px)'], ['(640px <= width < 1024px)'],
+            ['(min-width: 640px)'],
+            ['(width < 1024px)'],
+            ['(640px <= width < 1024px)'],
         ])
         thresholds.value.sm = 768
         await nextTick()
         expect(matchMedia.mock.calls.slice(3)).toEqual([
-            ['(min-width: 768px)'], ['(768px <= width < 1024px)'],
+            ['(min-width: 768px)'],
+            ['(768px <= width < 1024px)'],
         ])
         scope.stop()
     })
