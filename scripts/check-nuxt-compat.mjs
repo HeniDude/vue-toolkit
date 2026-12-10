@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -41,9 +41,15 @@ run('npm', ['install', '--no-audit', '--no-fund', '--package-lock=false'])
 for (const name of ['app.vue', 'nuxt.config.ts']) {
     await copyFile(join(root, 'scripts/fixtures/nuxt3', name), join(fixture, name))
 }
+await cp(join(root, 'scripts/fixtures/nuxt3/components'), join(fixture, 'components'), {
+    recursive: true,
+})
 const cli = join(fixture, 'node_modules/nuxt/bin/nuxt.mjs')
 run(process.execPath, [cli, 'prepare'])
 run(process.execPath, [cli, 'generate'])
 const html = await readFile(join(fixture, '.output/public/index.html'), 'utf8')
-assert.match(html, /<main id="compatibility">true:light:false<\/main>/)
+assert.match(html, /<p id="compatibility">true:light:false<\/p>/)
+assert.match(html, /id="mounted">false<\/output>/)
+assert.match(html, /id="storage-supported">false<\/output>/)
+assert.match(html, /id="observed-width">pending<\/output>/)
 console.log('Nuxt 3.21.11 production build and prerendered SSR passed')

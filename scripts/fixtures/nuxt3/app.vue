@@ -1,25 +1,18 @@
 <script setup lang="ts">
-import {
-    useToggle,
-    useLocalStorage,
-    useMediaQuery,
-    useResizeObserver,
-    useIntersectionObserver,
-    useScrollLock,
-    useClipboard,
-} from '@henidude/vue-toolkit'
+import { shallowRef } from 'vue'
+import HydrationProbe from './components/HydrationProbe.vue'
 
-const { value: enabled } = useToggle(true)
-const { value: settings } = useLocalStorage('compatibility', {
-    theme: 'light',
-})
-const wide = useMediaQuery('(min-width: 800px)')
-useResizeObserver(null)
-useIntersectionObserver(null)
-useScrollLock(null)
-useClipboard()
+const visible = shallowRef(true)
+const events = shallowRef(0)
 </script>
 
 <template>
-    <main id="compatibility">{{ enabled }}:{{ settings.theme }}:{{ wide }}</main>
+    <main>
+        <h1>Nuxt hydration compatibility</h1>
+        <button @click="visible = !visible">{{ visible ? 'Unmount probe' : 'Mount probe' }}</button>
+        <p>
+            Handled events: <output id="event-count">{{ events }}</output>
+        </p>
+        <HydrationProbe v-if="visible" @event="events++" />
+    </main>
 </template>

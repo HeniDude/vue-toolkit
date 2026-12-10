@@ -385,3 +385,7 @@ A separate CI fixture installs the packed package in Nuxt 3.21.11 and checks its
 production client/server build and prerendered SSR output. It does not claim to test
 every Nuxt 3 release or browser hydration. Browser-dependent state uses its documented
 SSR default and initializes after mount. No automatic imports or Nuxt module are provided.
+
+The [Nuxt hydration fixture](https://github.com/HeniDude/vue-toolkit/tree/main/scripts/fixtures/nuxt3#readme) documents a manual
+Chromium check of hydration, persisted storage, media-query boundaries, DOM subscriptions,
+observer cleanup, and remounting. These browser checks are separate from CI.
