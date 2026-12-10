@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApp, createSSRApp, effectScope, h, isReadonly, nextTick, ref } from 'vue'
+import { createApp, createSSRApp, effectScope, h, isReadonly, nextTick, ref, watch } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { useLocalStorage, useSessionStorage } from '../src'
 
@@ -161,9 +161,133 @@ describe.each([
         state.value.value = 4
         expect(window[type].getItem('count')).toBe('2')
     })
+
+    it('shares one native listener across keys and removes it after the last subscriber', () => {
+        const add = vi.spyOn(window, 'addEventListener')
+        const remove = vi.spyOn(window, 'removeEventListener')
+        const owner = scope()
+        const states = owner.run(() =>
+            Array.from({ length: 100 }, (_, index) => use(`key-${index}`, 0)),
+        )!
+        expect(add.mock.calls.filter(([event]) => event === 'storage')).toHaveLength(1)
+        states[0]!.stop()
+        expect(remove.mock.calls.filter(([event]) => event === 'storage')).toHaveLength(0)
+        owner.stop()
+        expect(remove.mock.calls.filter(([event]) => event === 'storage')).toHaveLength(1)
+        const fresh = scope().run(() => use('fresh', 0))!
+        expect(add.mock.calls.filter(([event]) => event === 'storage')).toHaveLength(2)
+        storageEvent(window[type], 'fresh', '7')
+        expect(fresh.value.value).toBe(7)
+    })
+
+    it('routes updates to the matching key and preserves deep synchronous persistence', () => {
+        const unrelatedRead = vi.fn((raw: string) => JSON.parse(raw) as number)
+        const first = scope().run(() => use('selected', { first: 0, second: 0 }))!
+        const peer = scope().run(() => use('selected', { first: 0, second: 0 }))!
+        const unrelated = scope().run(() =>
+            use('other', 0, {
+                serializer: { read: unrelatedRead, write: JSON.stringify },
+            }),
+        )!
+        unrelatedRead.mockClear()
+        const write = vi.spyOn(window[type], 'setItem')
+        first.value.value.first = 1
+        first.value.value.second = 2
+        expect(peer.value.value).toEqual({ first: 1, second: 2 })
+        expect(write).toHaveBeenCalledTimes(2)
+        storageEvent(window[type], 'selected', '{"first":3,"second":4}')
+        expect(first.value.value).toEqual({ first: 3, second: 4 })
+        expect(peer.value.value).toEqual({ first: 3, second: 4 })
+        expect(unrelated.value.value).toBe(0)
+        expect(unrelatedRead).not.toHaveBeenCalled()
+    })
+
+    it('moves a subscription between keys without replacing the shared native handler', () => {
+        const add = vi.spyOn(window, 'addEventListener')
+        const remove = vi.spyOn(window, 'removeEventListener')
+        const key = ref('first')
+        const state = scope().run(() => use(key, 0))!
+        const oldPeer = scope().run(() => use('first', 0))!
+        const newPeer = scope().run(() => use('second', 0))!
+        key.value = 'second'
+        oldPeer.value.value = 1
+        expect(state.value.value).toBe(0)
+        newPeer.value.value = 2
+        expect(state.value.value).toBe(2)
+        state.value.value = 3
+        expect(newPeer.value.value).toBe(3)
+        expect(oldPeer.value.value).toBe(1)
+        expect(add.mock.calls.filter(([event]) => event === 'storage')).toHaveLength(1)
+        expect(remove.mock.calls.filter(([event]) => event === 'storage')).toHaveLength(0)
+    })
+
+    it('skips a subscriber stopped by another subscriber during notification', () => {
+        const source = scope().run(() => use('shared', 0))!
+        const first = scope().run(() => use('shared', 0))!
+        const stopped = scope().run(() => use('shared', 0))!
+        scope().run(() => watch(first.value, () => stopped.stop(), { flush: 'sync' }))
+        source.value.value = 1
+        expect(first.value.value).toBe(1)
+        expect(stopped.value.value).toBe(0)
+    })
+
+    it('clears every key without writing defaults back to storage', () => {
+        const first = scope().run(() => use('first', 1))!
+        const second = scope().run(() => use('second', 2))!
+        first.value.value = 10
+        second.value.value = 20
+        window[type].clear()
+        const write = vi.spyOn(window[type], 'setItem')
+        storageEvent(window[type], null, null)
+        expect(first.value.value).toBe(1)
+        expect(second.value.value).toBe(2)
+        expect(write).not.toHaveBeenCalled()
+    })
+
+    it('does not deliver the same clear event again after a subscriber moves keys', () => {
+        const key = ref('first')
+        const movingRead = vi.fn((raw: string) => JSON.parse(raw) as number)
+        const moving = scope().run(() =>
+            use(key, 0, {
+                serializer: { read: movingRead, write: JSON.stringify },
+            }),
+        )!
+        const second = scope().run(() => use('second', 0))!
+        moving.value.value = 1
+        second.value.value = 2
+        scope().run(() =>
+            watch(
+                moving.value,
+                () => {
+                    key.value = 'second'
+                },
+                { flush: 'sync' },
+            ),
+        )
+        movingRead.mockClear()
+        window[type].clear()
+        storageEvent(window[type], null, null)
+        expect(key.value).toBe('second')
+        expect(moving.value.value).toBe(0)
+        expect(second.value.value).toBe(0)
+        // One reset for the old key and one read for the newly selected key.
+        expect(movingRead).toHaveBeenCalledTimes(2)
+    })
 })
 
 describe('storage failures and lifecycle', () => {
+    it('uses separate handlers for local and session storage and cleans up each area independently', () => {
+        const add = vi.spyOn(window, 'addEventListener')
+        const remove = vi.spyOn(window, 'removeEventListener')
+        const local = scope().run(() => useLocalStorage('shared', 0))!
+        const session = scope().run(() => useSessionStorage('shared', 0))!
+        expect(add.mock.calls.filter(([event]) => event === 'storage')).toHaveLength(2)
+        local.stop()
+        expect(remove.mock.calls.filter(([event]) => event === 'storage')).toHaveLength(1)
+        storageEvent(sessionStorage, 'shared', '3')
+        expect(session.value.value).toBe(3)
+        expect(local.value.value).toBe(0)
+    })
     it('isolates localStorage from sessionStorage for the same key', () => {
         const local = scope().run(() => useLocalStorage('key', 0))!
         const session = scope().run(() => useSessionStorage('key', 0))!

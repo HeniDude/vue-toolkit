@@ -218,7 +218,10 @@ without recreating the stored value. The key can be a string, ref, or getter;
 switching it loads the new key without writing either key.
 
 Instances in this module using the same storage and key synchronize within the
-current window. Native `storage` events handle other documents: localStorage can
+current window. Subscriptions are indexed by key and share one native `storage`
+listener per window/storage area. The last subscriber releases that listener;
+changing a key moves its subscription without replacing the shared handler.
+Native `storage` events handle other documents: localStorage can
 sync across same-origin tabs; sessionStorage remains scoped to its tab and can
 sync with its same-origin frames. Updates, removals, and `clear()` are supported.
 Direct same-window calls to native storage are not observed by existing instances.

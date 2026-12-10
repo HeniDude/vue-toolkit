@@ -12,6 +12,7 @@ import {
     type Ref,
     type WatchStopHandle,
 } from 'vue'
+import { subscribeToStorage, type StorageSubscription } from './storage-subscriptions'
 
 export interface StorageSerializer<T> {
     read: (raw: string) => T
@@ -21,9 +22,6 @@ export interface StorageSerializer<T> {
 export interface UseStorageOptions<T> {
     serializer?: StorageSerializer<T>
 }
-
-type Subscriber = (key: string | null, raw: string | null) => void
-const subscribers = new WeakMap<Storage, Set<Subscriber>>()
 
 /** Shared implementation; not part of the public composable exports. */
 export function useStorage<T>(
@@ -73,7 +71,7 @@ export function useStorage<T>(
     let stopped = false
     let stopValue: WatchStopHandle | undefined
     let stopKey: WatchStopHandle | undefined
-    let cleanup: (() => void) | undefined
+    let subscription: StorageSubscription | undefined
 
     function assign(next: T) {
         updating = true
@@ -85,7 +83,7 @@ export function useStorage<T>(
     }
 
     function receive(changedKey: string | null, raw: string | null) {
-        if (changedKey !== null && changedKey !== activeKey) return
+        if (stopped || (changedKey !== null && changedKey !== activeKey)) return
         try {
             const next = raw === null ? freshDefault() : serializer.read(raw)
             assign(next)
@@ -93,13 +91,6 @@ export function useStorage<T>(
         } catch (cause) {
             assign(freshDefault())
             report(cause)
-        }
-    }
-
-    function notify(raw: string | null) {
-        if (!storage) return
-        for (const listener of subscribers.get(storage) ?? []) {
-            if (listener !== receive) listener(activeKey, raw)
         }
     }
 
@@ -114,10 +105,14 @@ export function useStorage<T>(
         }
         if (!storage) return
         const area = storage
+        const host = window
         stopKey = watch(
             () => toValue(key),
             (next) => {
                 activeKey = next
+                const previous = subscription
+                subscription = subscribeToStorage(host, area, next, receive)
+                previous?.stop()
                 try {
                     receive(activeKey, area.getItem(activeKey))
                 } catch (cause) {
@@ -136,27 +131,13 @@ export function useStorage<T>(
                     const raw = serializer.write(next)
                     area.setItem(activeKey, raw)
                     error.value = undefined
-                    notify(raw)
+                    subscription?.notify(raw)
                 } catch (cause) {
                     report(cause)
                 }
             },
             { deep: true, flush: 'sync' },
         )
-
-        const listeners = subscribers.get(area) ?? new Set<Subscriber>()
-        listeners.add(receive)
-        subscribers.set(area, listeners)
-        const onStorage = (event: StorageEvent) => {
-            if (event.storageArea === area) receive(event.key, event.newValue)
-        }
-        window.addEventListener('storage', onStorage)
-        const host = window
-        cleanup = () => {
-            listeners.delete(receive)
-            if (!listeners.size) subscribers.delete(area)
-            host.removeEventListener('storage', onStorage)
-        }
     }
 
     function remove() {
@@ -165,7 +146,7 @@ export function useStorage<T>(
         try {
             storage.removeItem(activeKey)
             error.value = defaultError
-            notify(null)
+            subscription?.notify(null)
         } catch (cause) {
             report(cause)
         }
@@ -175,7 +156,7 @@ export function useStorage<T>(
         stopped = true
         stopValue?.()
         stopKey?.()
-        cleanup?.()
+        subscription?.stop()
     }
 
     if (getCurrentInstance()) onMounted(start)

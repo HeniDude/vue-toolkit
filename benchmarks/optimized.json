@@ -1,0 +1,104 @@
+{
+    "environment": {
+        "node": "v24.22.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "samples": 7
+    },
+    "bundleSizes": {
+        "vueAll": {
+            "bytes": 10625,
+            "gzipBytes": 3949,
+            "weakMaps": 2
+        },
+        "useToggle": {
+            "bytes": 1869,
+            "gzipBytes": 478,
+            "weakMaps": 0
+        },
+        "useToggleDirect": {
+            "bytes": 241,
+            "gzipBytes": 174,
+            "weakMaps": 0
+        },
+        "useToggleWithVue": {
+            "bytes": 13030,
+            "gzipBytes": 5107,
+            "weakMaps": 5
+        },
+        "useToggleDirectWithVue": {
+            "bytes": 13009,
+            "gzipBytes": 5103,
+            "weakMaps": 5
+        },
+        "useLocalStorage": {
+            "bytes": 3733,
+            "gzipBytes": 1378,
+            "weakMaps": 1
+        },
+        "utilsAll": {
+            "bytes": 2848,
+            "gzipBytes": 1167,
+            "weakMaps": 0
+        },
+        "clamp": {
+            "bytes": 173,
+            "gzipBytes": 155,
+            "weakMaps": 0
+        },
+        "clampDirect": {
+            "bytes": 173,
+            "gzipBytes": 156,
+            "weakMaps": 0
+        }
+    },
+    "storage": [
+        {
+            "subscribers": 1,
+            "sharedKey": false,
+            "writes": 2000,
+            "listeners": 1,
+            "eventCallbacks": 200,
+            "writeMs": 1.197,
+            "eventMs": 0.297
+        },
+        {
+            "subscribers": 100,
+            "sharedKey": false,
+            "writes": 2000,
+            "listeners": 1,
+            "eventCallbacks": 200,
+            "writeMs": 0.57,
+            "eventMs": 0.219
+        },
+        {
+            "subscribers": 1000,
+            "sharedKey": false,
+            "writes": 2000,
+            "listeners": 1,
+            "eventCallbacks": 200,
+            "writeMs": 0.962,
+            "eventMs": 0.26
+        },
+        {
+            "subscribers": 25,
+            "sharedKey": true,
+            "writes": 2000,
+            "listeners": 1,
+            "eventCallbacks": 200,
+            "writeMs": 7.166,
+            "eventMs": 0.745
+        }
+    ],
+    "utils": {
+        "items": 50000,
+        "medianMs": {
+            "groupBy": 1.55,
+            "uniqueBy": 1.016,
+            "sortBy": 3.667,
+            "keyBy": 1.096,
+            "partition": 0.82,
+            "chunk": 0.035
+        }
+    }
+}

@@ -8,8 +8,9 @@ Monorepo with independent packages for Vue, TypeScript, and SCSS.
 | `@henidude/vue-toolkit-utils` | Framework-independent utilities | [Utils](packages/utils/README.md) |
 | `@henidude/vue-toolkit-scss`  | Breakpoints and SCSS mixins     | [SCSS](packages/scss/README.md)   |
 
-CLI and playground development is currently on hold. Their existing code remains
-in the repository and is included in build checks.
+CLI and playground development is currently on hold. CLI remains part of package
+build checks. The playground is a private development workspace and is excluded
+from root builds and published library packages.
 
 ## Getting started
 
@@ -34,12 +35,23 @@ the updated `pnpm-lock.yaml` in your commit.
 | `pnpm format:check` | Prettier in Vue, utils, and SCSS                                           |
 | `pnpm typecheck`    | Vue and utils types, including tests and build configurations; CLI sources |
 | `pnpm test`         | All Vue, utils, and SCSS tests                                             |
-| `pnpm build`        | Vue, utils, CLI, and the existing playground                               |
+| `pnpm build`        | Package builds under `packages/*`: Vue, utils, and CLI                     |
+| `pnpm check:bundle` | Tree-shaking budgets for selected public imports after building            |
 
 Root commands delegate to workspace packages that provide the corresponding script
 using `pnpm -r --if-present`. SCSS has no separate build: its tests compile the Sass
-sources. The playground's Vue component types are checked during its build, after
-the Vue package has generated the declarations it imports.
+sources. The root build explicitly selects `packages/*`, so neither `pnpm build`
+nor `pnpm check` builds the playground. To build it manually, use
+`pnpm build:playground`; this first builds the Vue package to generate the
+declarations the playground imports.
+
+Library package manifests restrict published files to their own `dist` directories
+or SCSS source modules. The root workspace and playground are both marked private.
+Installing a library package does not include or build the playground.
+
+`check:bundle` compares consumer bundles for `useToggle` and `clamp` against direct
+source imports. It runs after the builds and is also part of CI. Timing benchmarks
+are kept separate from pass/fail checks because wall-clock results vary by machine.
 
 To run checks for a single package:
 
@@ -48,6 +60,17 @@ pnpm --filter @henidude/vue-toolkit test
 pnpm --filter @henidude/vue-toolkit-utils lint
 pnpm --filter @henidude/vue-toolkit-scss format:check
 ```
+
+## Performance measurements
+
+```bash
+pnpm measure
+```
+
+This builds Vue and utils and prints a JSON report containing minified/gzip bundle
+sizes, storage subscription counters, and median operation timings. See
+[benchmark methodology and results](benchmarks/README.md) for the recorded baseline,
+optimized results, limitations, and commands for saving a new report.
 
 ## CI
 
