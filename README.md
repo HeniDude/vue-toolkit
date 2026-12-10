@@ -49,7 +49,7 @@ Library package manifests restrict published files to their own `dist` directori
 or SCSS source modules. The root workspace and playground are both marked private.
 Installing a library package does not include or build the playground.
 
-`check:bundle` compares consumer bundles for `useToggle` and `clamp` against direct
+`check:bundle` compares consumer bundles for `useToggle`, `useEventListener` and `clamp` against direct
 source imports. It runs after the builds and is also part of CI. Timing benchmarks
 are kept separate from pass/fail checks because wall-clock results vary by machine.
 
@@ -65,12 +65,16 @@ pnpm --filter @henidude/vue-toolkit-scss format:check
 
 ```bash
 pnpm measure
+pnpm measure:dom
 ```
 
 This builds Vue and utils and prints a JSON report containing minified/gzip bundle
 sizes, storage subscription counters, and median operation timings. See
 [benchmark methodology and results](benchmarks/README.md) for the recorded baseline,
 optimized results, limitations, and commands for saving a new report.
+`measure:dom` measures fixed/reactive event subscriptions and repeated scope cleanup
+in Node, and generates a standalone browser fixture under `.cache/dom-bench/` for
+native ResizeObserver, IntersectionObserver and event-wrapper measurements.
 
 ## CI
 

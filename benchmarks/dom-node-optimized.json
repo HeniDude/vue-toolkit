@@ -1,0 +1,55 @@
+{
+    "environment": {
+        "runtime": "v24.22.1",
+        "samples": 7,
+        "production": true
+    },
+    "events": [
+        {
+            "count": 1000,
+            "mode": "direct",
+            "effects": 0,
+            "activeAfterStop": 0,
+            "setupMs": 3.057,
+            "dispatchMs": 1.78,
+            "teardownMs": 0.184
+        },
+        {
+            "count": 1000,
+            "mode": "ref",
+            "effects": 1000,
+            "activeAfterStop": 0,
+            "setupMs": 4.602,
+            "dispatchMs": 1.989,
+            "teardownMs": 0.475
+        },
+        {
+            "count": 1000,
+            "mode": "getter",
+            "effects": 1000,
+            "activeAfterStop": 0,
+            "setupMs": 4.381,
+            "dispatchMs": 1.978,
+            "teardownMs": 0.391
+        },
+        {
+            "count": 1000,
+            "mode": "null",
+            "effects": 0,
+            "activeAfterStop": 0,
+            "setupMs": 0.027,
+            "dispatchMs": 0.022,
+            "teardownMs": 0.003
+        }
+    ],
+    "observers": [],
+    "lifecycle": {
+        "cycles": 100,
+        "listenersPerCycle": 100,
+        "activeAfterEveryStop": 0,
+        "forcedGc": true,
+        "heapBefore": 5955408,
+        "heapAfter": 5996272,
+        "heapDeltaBytes": 40864
+    }
+}

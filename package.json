@@ -18,6 +18,7 @@
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build && pnpm check:bundle",
     "check:bundle": "node scripts/check-bundle.mjs",
     "measure": "pnpm --filter @henidude/vue-toolkit build && pnpm --filter @henidude/vue-toolkit-utils build && node --expose-gc scripts/measure.mjs",
+    "measure:dom": "pnpm --filter @henidude/vue-toolkit build && node --expose-gc scripts/measure-dom.mjs",
     "clean": "pnpm -r --if-present clean"
   },
   "devDependencies": {

@@ -48,6 +48,10 @@ const stop = useEventListener(
 
 Accepts an EventTarget, nullable ref, or getter. Reactive target changes rebind the
 listener after rendering. `stop()` permanently removes the listener and watcher.
+Fixed targets are subscribed directly without a Vue watcher; a fixed null or
+undefined target is a no-op. Refs and getters retain reactive tracking, including
+getters whose initial result is null. Native handler context, ordering and event
+options are preserved; listeners are not delegated through a shared callback.
 For SSR, pass browser globals through a guarded getter:
 
 ```ts

@@ -1,4 +1,4 @@
-import { getCurrentScope, onScopeDispose, toValue, watch, type MaybeRefOrGetter } from 'vue'
+import { getCurrentScope, isRef, onScopeDispose, toValue, watch, type MaybeRefOrGetter } from 'vue'
 
 type Target<T> = MaybeRefOrGetter<T | null | undefined>
 
@@ -35,11 +35,24 @@ export function useEventListener(
 ): () => void {
     // Capture options so later mutation cannot change the capture flag used for removal.
     const resolvedOptions = typeof options === 'object' ? { ...options } : options
+    const handler = listener as EventListenerOrEventListenerObject
+    if (!isRef(target) && typeof target !== 'function') {
+        if (!target) return () => {}
+        target.addEventListener(event, handler, resolvedOptions)
+        let stopped = false
+        const stop = () => {
+            if (stopped) return
+            stopped = true
+            target.removeEventListener(event, handler, resolvedOptions)
+        }
+        if (getCurrentScope()) onScopeDispose(stop)
+        return stop
+    }
+
     const stop = watch(
         () => toValue(target),
         (element, _, onCleanup) => {
             if (!element) return
-            const handler = listener as EventListenerOrEventListenerObject
             element.addEventListener(event, handler, resolvedOptions)
             onCleanup(() => element.removeEventListener(event, handler, resolvedOptions))
         },

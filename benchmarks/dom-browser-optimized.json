@@ -1,0 +1,114 @@
+{
+    "environment": {
+        "runtime": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) PurpleFlow/0.15.2 Chrome/152.0.7977.130 Electron/44.5.1 Safari/537.36",
+        "samples": 7,
+        "production": true
+    },
+    "events": [
+        {
+            "count": 1000,
+            "mode": "direct",
+            "effects": 0,
+            "activeAfterStop": 0,
+            "setupMs": 0.8,
+            "dispatchMs": 5.7,
+            "teardownMs": 1
+        },
+        {
+            "count": 1000,
+            "mode": "ref",
+            "effects": 1000,
+            "activeAfterStop": 0,
+            "setupMs": 1.3,
+            "dispatchMs": 5.6,
+            "teardownMs": 1.1
+        },
+        {
+            "count": 1000,
+            "mode": "getter",
+            "effects": 1000,
+            "activeAfterStop": 0,
+            "setupMs": 1.2,
+            "dispatchMs": 5.8,
+            "teardownMs": 1.2
+        },
+        {
+            "count": 1000,
+            "mode": "null",
+            "effects": 0,
+            "activeAfterStop": 0,
+            "setupMs": 0,
+            "dispatchMs": 0,
+            "teardownMs": 0
+        }
+    ],
+    "observers": [
+        {
+            "count": 100,
+            "type": "resize",
+            "created": 100,
+            "effects": 100,
+            "activeAfterStop": 0,
+            "setupMs": 0.3,
+            "teardownMs": 0.1
+        },
+        {
+            "count": 1000,
+            "type": "resize",
+            "created": 1000,
+            "effects": 1000,
+            "activeAfterStop": 0,
+            "setupMs": 1.2,
+            "teardownMs": 0.3
+        },
+        {
+            "count": 100,
+            "type": "intersection",
+            "created": 100,
+            "effects": 100,
+            "activeAfterStop": 0,
+            "setupMs": 0.3,
+            "teardownMs": 0.1
+        },
+        {
+            "count": 1000,
+            "type": "intersection",
+            "created": 1000,
+            "effects": 1000,
+            "activeAfterStop": 0,
+            "setupMs": 2,
+            "teardownMs": 0.4
+        }
+    ],
+    "browserHelpers": [
+        {
+            "count": 1000,
+            "type": "clickOutside",
+            "effects": 1000,
+            "listeners": 1000,
+            "activeAfterStop": 0,
+            "setupMs": 1.4,
+            "dispatchMs": 10.7,
+            "teardownMs": 1.3
+        },
+        {
+            "count": 1000,
+            "type": "keydown",
+            "effects": 1000,
+            "listeners": 1000,
+            "activeAfterStop": 0,
+            "setupMs": 1.1,
+            "dispatchMs": 8.7,
+            "teardownMs": 1.2
+        }
+    ],
+    "lifecycle": {
+        "cycles": 100,
+        "listenersPerCycle": 100,
+        "activeAfterEveryStop": 0,
+        "forcedGc": false,
+        "heapBefore": 34565551,
+        "heapAfter": 36251415,
+        "heapDeltaBytes": 1685864
+    }
+}
