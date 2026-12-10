@@ -1,9 +1,14 @@
 import { effectScope } from './helpers/scope'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { isReadonly, ref } from 'vue'
 import { useDebounceFn, useThrottleFn, useToggle } from '../src'
 
+beforeEach(() => {
+    vi.stubGlobal('window', {})
+})
+
 afterEach(() => {
+    vi.unstubAllGlobals()
     vi.useRealTimers()
 })
 
@@ -125,5 +130,33 @@ describe('useThrottleFn', () => {
         run(3)
         expect(callback.mock.calls).toEqual([[1], [2], [3]])
         expect(vi.getTimerCount()).toBe(0)
+    })
+})
+
+describe.each([
+    ['debounce', useDebounceFn],
+    ['throttle', useThrottleFn],
+] as const)('%s delay validation', (_, create) => {
+    it.each([-1, NaN, Infinity, -Infinity])('rejects %s before invoking or scheduling', (delay) => {
+        vi.useFakeTimers()
+        const callback = vi.fn()
+        const run = create(callback, delay)
+        expect(() => run()).toThrow(RangeError)
+        expect(callback).not.toHaveBeenCalled()
+        expect(vi.getTimerCount()).toBe(0)
+    })
+
+    it('keeps the previous pending call when a new delay is invalid', () => {
+        vi.useFakeTimers()
+        const delay = ref(100)
+        const callback = vi.fn()
+        const run = create(callback, () => delay.value)
+        run('first')
+        run('kept')
+        delay.value = NaN
+        expect(() => run('invalid')).toThrow(RangeError)
+        vi.advanceTimersByTime(100)
+        expect(callback).toHaveBeenLastCalledWith('kept')
+        run.cancel()
     })
 })

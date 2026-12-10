@@ -27,7 +27,19 @@ export function useBreakpoints<K extends string>(
     }
 
     function between(min: K, max: K) {
-        return useMediaQuery(() => `(${threshold(min)}px <= width < ${threshold(max)}px)`)
+        function query() {
+            const lower = threshold(min)
+            const upper = threshold(max)
+            if (lower >= upper) {
+                throw new RangeError(
+                    'The lower breakpoint must be smaller than the upper breakpoint',
+                )
+            }
+            return `(${lower}px <= width < ${upper}px)`
+        }
+        // Validate at subscription creation, including SSR, and again on reactive updates.
+        query()
+        return useMediaQuery(query)
     }
 
     return { greaterOrEqual, smaller, between }

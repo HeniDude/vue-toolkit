@@ -9,6 +9,8 @@ export function useMediaQuery(query: MaybeRefOrGetter<string>): Readonly<Ref<boo
         watch(
             () => toValue(query),
             (value, _, onCleanup) => {
+                // Vue may return undefined after routing a query getter error to errorHandler.
+                if (typeof value !== 'string') return
                 if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
 
                 const media = window.matchMedia(value)

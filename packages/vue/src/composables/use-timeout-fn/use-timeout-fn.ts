@@ -1,4 +1,5 @@
-import { onDispose, toValue, type MaybeRefOrGetter } from '../../internal/vue-compat'
+import { timerDelay } from '../../internal/timer-delay'
+import { onDispose, type MaybeRefOrGetter } from '../../internal/vue-compat'
 import type { Ref } from 'vue'
 import { readonly, shallowRef } from 'vue'
 
@@ -23,10 +24,7 @@ export function useTimeoutFn<Args extends unknown[]>(
 
     function start(...args: Args) {
         if (disposed || typeof window === 'undefined') return
-        const milliseconds = toValue(delay)
-        if (!Number.isFinite(milliseconds) || milliseconds < 0) {
-            throw new RangeError('Timeout delay must be a non-negative finite number')
-        }
+        const milliseconds = timerDelay(delay)
         stop()
         isPending.value = true
         timer = setTimeout(() => {

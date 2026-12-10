@@ -1,4 +1,5 @@
-import { onDispose, toValue, type MaybeRefOrGetter } from '../../internal/vue-compat'
+import { timerDelay } from '../../internal/timer-delay'
+import { onDispose, type MaybeRefOrGetter } from '../../internal/vue-compat'
 /** Runs immediately, then at most once per interval, retaining the latest trailing call. */
 export function useThrottleFn<Args extends unknown[], Result>(
     callback: (...args: Args) => Result,
@@ -24,9 +25,10 @@ export function useThrottleFn<Args extends unknown[], Result>(
     }
 
     function throttled(...args: Args): void {
+        if (typeof window === 'undefined') return
+        const milliseconds = timerDelay(delay)
         pending = args
-        const remaining =
-            lastCall === undefined ? 0 : Math.max(0, toValue(delay)) - (Date.now() - lastCall)
+        const remaining = lastCall === undefined ? 0 : milliseconds - (Date.now() - lastCall)
 
         if (remaining <= 0) {
             if (timer !== undefined) clearTimeout(timer)

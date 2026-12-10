@@ -1,4 +1,4 @@
-import { unmountApp } from './helpers/app'
+import { mountWithErrors, unmountApp } from './helpers/app'
 import { effectScope } from './helpers/scope'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createRenderer, createSSRApp, h, isReadonly, nextTick, ref } from 'vue'
@@ -18,6 +18,7 @@ function mockMedia() {
 
 afterEach(() => {
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
 })
 
 describe('useMediaQuery', () => {
@@ -133,5 +134,43 @@ describe('useBreakpoints', () => {
             ['(768px <= width < 1024px)'],
         ])
         scope.stop()
+    })
+    it.each([
+        ['sm', 'sm'],
+        ['lg', 'sm'],
+    ] as const)('rejects an empty or reversed interval: %s to %s', (min, max) => {
+        const { matchMedia } = mockMedia()
+        expect(() => useBreakpoints({ sm: 640, lg: 1024 }).between(min, max)).toThrow(RangeError)
+        expect(matchMedia).not.toHaveBeenCalled()
+    })
+
+    it('validates interval bounds during SSR before registering browser observation', async () => {
+        const { matchMedia } = mockMedia()
+        const app = createSSRApp({
+            setup() {
+                expect(() => useBreakpoints({ sm: 640, lg: 1024 }).between('lg', 'sm')).toThrow(
+                    RangeError,
+                )
+                const valid = useBreakpoints({ sm: 640, lg: 1024 }).between('sm', 'lg')
+                return () => h('p', String(valid.value))
+            },
+        })
+        expect(await renderToString(app)).toBe('<p>false</p>')
+        expect(matchMedia).not.toHaveBeenCalled()
+    })
+
+    it('revalidates reactive intervals before sending an invalid query to the browser', async () => {
+        const { matchMedia } = mockMedia()
+        const thresholds = ref({ sm: 640, lg: 1024 })
+        const app = mountWithErrors(() => useBreakpoints(thresholds).between('sm', 'lg'))
+        thresholds.value.sm = 1200
+        await nextTick()
+        expect(app.errors).toHaveLength(1)
+        expect(app.errors[0]).toBeInstanceOf(RangeError)
+        expect(matchMedia).toHaveBeenCalledExactlyOnceWith('(640px <= width < 1024px)')
+        thresholds.value.sm = 768
+        await nextTick()
+        expect(matchMedia).toHaveBeenLastCalledWith('(768px <= width < 1024px)')
+        app.unmount()
     })
 })

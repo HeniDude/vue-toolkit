@@ -1,4 +1,5 @@
-import { onDispose, toValue, type MaybeRefOrGetter } from '../../internal/vue-compat'
+import { timerDelay } from '../../internal/timer-delay'
+import { onDispose, type MaybeRefOrGetter } from '../../internal/vue-compat'
 import type { Ref } from 'vue'
 import { readonly, shallowRef } from 'vue'
 
@@ -23,10 +24,7 @@ export function useIntervalFn(
 
     function resume() {
         if (disposed || isActive.value || typeof window === 'undefined') return
-        const milliseconds = toValue(interval)
-        if (!Number.isFinite(milliseconds) || milliseconds <= 0) {
-            throw new RangeError('Interval delay must be a positive finite number')
-        }
+        const milliseconds = timerDelay(interval, true)
         isActive.value = true
         timer = setInterval(callback, milliseconds)
     }

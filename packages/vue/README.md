@@ -4,6 +4,31 @@ Vue 3.0+ composables. Import from `@henidude/vue-toolkit` and call inside
 `setup()` to dispose timers and subscriptions automatically. Vue 3.2+ also supports
 calling composables inside an active effect scope.
 
+## Scope and cleanup
+
+Create composables synchronously inside component `setup()` or, on Vue 3.2+, an
+active effect scope. Automatic cleanup runs on component unmount or scope disposal.
+On Vue 3.0/3.1, use component setup because native effect scopes are unavailable.
+
+`useDebounce`, `useMediaQuery`, `useBreakpoints`, and `useDocumentVisibility` expose
+no explicit stop control. Always give them a component or active scope owner.
+Calling them without an owner in the browser can leave watchers/listeners active.
+For Vue 3.2+, an explicit scope also works outside a component:
+
+```ts
+import { effectScope } from 'vue'
+import { useMediaQuery } from '@henidude/vue-toolkit'
+
+const scope = effectScope()
+const wide = scope.run(() => useMediaQuery('(min-width: 800px)'))!
+// When the consumer is finished:
+scope.stop()
+```
+
+APIs exposing cleanup controls can also be used without a scope if the caller
+cleans up explicitly. Use their documented `stop()`, `cancel()`, or `pause()` methods;
+these controls differ in whether later calls can restart the operation.
+
 ## State
 
 ```ts
@@ -31,7 +56,14 @@ Throttle invokes the first call immediately and retains the latest trailing call
 with at least one interval between invocations. `cancel()` also resets its interval.
 Both wrappers return `void` when called, accept a number, ref or getter for the delay
 (milliseconds), and read that delay on each call. Changing the delay alone does not
-reschedule an existing timer. Use arrow callbacks or bind methods that need `this`.
+reschedule an existing timer. Delays must be finite and non-negative; zero is supported.
+Invalid delays throw `RangeError` before invoking a callback or changing a pending call.
+Use arrow callbacks or bind methods that need `this`.
+
+Without `window`, calling either wrapper is a no-op: no callbacks run and no timers
+are created. `flush()` returns `undefined`. Server calls are not queued for mount;
+call the wrapper again from client code when needed. This is the same browser-only
+execution policy as the controlled timers below.
 
 ## Events
 
@@ -165,7 +197,10 @@ Queries accept a string, ref or getter. Breakpoints accept an object, ref or get
 whose values are non-negative finite pixel thresholds. `greaterOrEqual` includes
 the threshold, `smaller` excludes it, and `between` includes the lower bound and
 excludes the upper bound. Exclusive comparisons require CSS Media Queries Level 4
-range syntax support in the browser.
+range syntax support in the browser. `between` rejects equal or reversed thresholds
+with `RangeError`, including during SSR subscription creation. Reactive changes
+revalidate the range before replacing the browser query. Errors from reactive
+updates follow Vue's watcher error handling.
 
 ## Debounced values
 
@@ -176,6 +211,11 @@ const debouncedSearch = useDebounce(search, 300)
 
 Accepts a value, ref or getter. Returns its initial value immediately and delays
 subsequent updates. Observes replacements, not deep object mutations.
+The delay accepts a number, ref, or getter and is read when a value update is scheduled.
+It must be finite and non-negative; zero schedules an asynchronous update. Invalid
+values throw `RangeError` through Vue's watcher error handling and leave an existing
+pending update intact. Changing only the delay does not reschedule an update.
+Without `window`, returns the initial value without creating a watcher or timer.
 
 ## Persistent state
 
@@ -357,8 +397,7 @@ transpilation and any required browser API polyfills.
 
 Vue 3.0/3.1 uses component unmount for automatic cleanup because native effect scopes
 are unavailable. Use composables synchronously inside `setup()` on those versions.
-Outside a component or active scope, call the returned cleanup controls yourself.
-`useDebounce` has no explicit stop control and should be used inside a component or scope.
+See **Scope and cleanup** above for APIs requiring an owner and explicit cleanup controls.
 
 Vue 3.0.0, 3.1.0, and 3.2.0 contain an upstream `HostElement` generic constraint error with
 modern TypeScript. The consumer check tolerates only that exact Vue dependency
