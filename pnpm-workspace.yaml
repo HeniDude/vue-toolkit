@@ -2,4 +2,5 @@ packages:
   - "packages/*"
   - "playground/*"
 allowBuilds:
+  '@parcel/watcher': false
   esbuild: false

@@ -1,0 +1,70 @@
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
+
+$breakpoints: (
+    xs: 0px,
+    sm: 640px,
+    md: 768px,
+    lg: 1024px,
+    xl: 1280px,
+    xxl: 1536px,
+) !default;
+
+@function _pixels($value) {
+    @if meta.type-of($value) != 'number' {
+        @error 'Breakpoint values must be non-negative finite numbers in px.';
+    }
+    @if math.is-unitless($value) {
+        $value: $value * 1px;
+    } @else if math.unit($value) != 'px' {
+        @error 'Breakpoint values must use px or be unitless pixel numbers.';
+    }
+    $number: math.div($value, 1px);
+    @if $number < 0 or $number * 0 != 0 {
+        @error 'Breakpoint values must be non-negative finite numbers in px.';
+    }
+    @return $value;
+}
+
+@if meta.type-of($breakpoints) != 'map' or $breakpoints == () {
+    @error '$breakpoints must be a non-empty map.';
+}
+@each $name, $value in $breakpoints {
+    @if meta.type-of($name) != 'string' {
+        @error 'Breakpoint names must be strings.';
+    }
+    $validated: _pixels($value);
+}
+
+@function get($name) {
+    @if not map.has-key($breakpoints, $name) {
+        @error 'Unknown breakpoint "#{$name}".';
+    }
+    @return _pixels(map.get($breakpoints, $name));
+}
+
+@mixin up($name) {
+    $width: get($name);
+    @media (min-width: $width) {
+        @content;
+    }
+}
+
+@mixin down($name) {
+    $width: get($name);
+    @media (width < #{$width}) {
+        @content;
+    }
+}
+
+@mixin between($min, $max) {
+    $lower: get($min);
+    $upper: get($max);
+    @if $lower >= $upper {
+        @error 'The lower breakpoint must be smaller than the upper breakpoint.';
+    }
+    @media (#{$lower} <= width < #{$upper}) {
+        @content;
+    }
+}

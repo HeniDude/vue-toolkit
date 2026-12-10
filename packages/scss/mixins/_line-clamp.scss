@@ -1,0 +1,19 @@
+@use 'sass:math';
+@use 'sass:meta';
+
+@mixin line-clamp($lines: 2) {
+    @if meta.type-of($lines) != 'number' {
+        @error '$lines must be a positive unitless integer.';
+    }
+    @if not math.is-unitless($lines) {
+        @error '$lines must be a positive unitless integer.';
+    }
+    @if $lines * 0 != 0 or $lines < 1 or math.floor($lines) != $lines {
+        @error '$lines must be a positive unitless integer.';
+    }
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: $lines;
+    overflow: hidden;
+    line-clamp: $lines;
+}

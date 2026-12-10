@@ -1,14 +1,25 @@
 {
-  "name": "@henidude/vue-toolkit-scss",
-  "version": "0.1.0",
-  "description": "Modular SCSS utilities for Vue Toolkit",
-  "license": "MIT",
-  "files": [
-    "mixins",
-    "breakpoints"
-  ],
-  "exports": {
-    "./mixins": "./mixins/_index.scss",
-    "./breakpoints": "./breakpoints/_index.scss"
-  }
+    "name": "@henidude/vue-toolkit-scss",
+    "version": "0.1.0",
+    "description": "Modular SCSS utilities for Vue Toolkit",
+    "license": "MIT",
+    "type": "module",
+    "files": [
+        "mixins",
+        "breakpoints"
+    ],
+    "scripts": {
+        "test": "vitest run",
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
+    },
+    "devDependencies": {
+        "prettier": "3.10.2",
+        "sass": "^1.109.0",
+        "vitest": "^5.1.2"
+    },
+    "exports": {
+        "./mixins": "./mixins/_index.scss",
+        "./breakpoints": "./breakpoints/_index.scss"
+    }
 }
