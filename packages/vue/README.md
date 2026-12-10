@@ -172,6 +172,107 @@ const debouncedSearch = useDebounce(search, 300)
 Accepts a value, ref or getter. Returns its initial value immediately and delays
 subsequent updates. Observes replacements, not deep object mutations.
 
+## Persistent state
+
+```ts
+const {
+    value: settings,
+    remove,
+    error,
+    isSupported,
+    stop,
+} = useLocalStorage('settings', {
+    theme: 'light',
+})
+settings.value.theme = 'dark'
+remove()
+
+const { value: draft } = useSessionStorage('draft', '')
+draft.value = 'Work in progress'
+```
+
+Both composables return a writable `value` ref, readonly `error` and `isSupported`
+refs, and `remove()` / `stop()` methods. Defaults are cloned through the serializer
+so nested mutations do not alter the fallback. JSON serialization is the default;
+values must be JSON-compatible and stored data must have the expected shape. No
+schema validation or merging with defaults is performed. A custom serializer can
+handle other types:
+
+```ts
+const date = useLocalStorage('last-visit', new Date(), {
+    serializer: {
+        read: (raw) => new Date(raw),
+        write: (value) => value.toISOString(),
+    },
+})
+```
+
+In components, reads and subscriptions start after mount, preserving the initial
+default during SSR and hydration. A standalone effect scope starts immediately
+when storage is available. `isSupported` indicates API availability, not guaranteed
+read/write permission. Before mount and on the server it is `false`.
+
+Assignments and nested mutations are saved synchronously. Missing keys are not
+written automatically. `remove()` deletes the key and resets to a fresh default
+without recreating the stored value. The key can be a string, ref, or getter;
+switching it loads the new key without writing either key.
+
+Instances in this module using the same storage and key synchronize within the
+current window. Native `storage` events handle other documents: localStorage can
+sync across same-origin tabs; sessionStorage remains scoped to its tab and can
+sync with its same-origin frames. Updates, removals, and `clear()` are supported.
+Direct same-window calls to native storage are not observed by existing instances.
+
+Storage access, serialization, quota, and parsing failures are exposed through
+`error` instead of thrown. Invalid stored data falls back to the default and is
+left untouched until a successful write. Values remain editable when storage is
+unavailable. `stop()` and scope disposal stop persistence and synchronization;
+the local ref remains usable. After stopping, `remove()` only resets local state.
+
+## Clipboard
+
+```ts
+const { copy, copied, isSupported, error } = useClipboard({ copiedDuration: 1500 })
+const success = await copy('Text to copy')
+```
+
+`copy()` accepts a string, ref, or getter and resolves to a boolean. Failures are
+available through the readonly `error` ref and do not reject the promise. The
+readonly `copied` flag resets after `copiedDuration` milliseconds (default 1500).
+The duration must be finite and non-negative. Only the latest started request
+updates state; all calls resolve according to their own native operation's result.
+
+Support detection starts after component mount, or immediately in standalone
+scopes, and refreshes on each copy. Uses `navigator.clipboard.writeText`, requiring
+a secure context and browser permission; call from a user action such as a button
+click. There is no legacy fallback. `stop()` and scope disposal clear the timer,
+reset `copied`, and ignore pending results. Further calls to `copy()` return false.
+An already started native write cannot be cancelled.
+
+## Element intersection
+
+```ts
+const target = ref<HTMLElement | null>(null)
+const { isIntersecting, entry, isSupported, stop } = useIntersectionObserver(
+    target,
+    (entries) => updateVisibility(entries),
+    { rootMargin: '100px', threshold: [0, 0.5, 1] },
+)
+```
+
+Accepts an element, nullable ref, or getter, an optional native callback, and options.
+`root` accepts an element, document, nullable ref, or getter (default: viewport).
+`rootMargin` and `threshold` also accept refs or getters. Changing the target or
+options recreates the observer after rendering and resets the state.
+
+`isIntersecting`, `entry`, and `isSupported` are readonly refs. Intersection starts
+as `false` and the entry is undefined until the first notification. A batch uses
+the last entry matching the target. Observation starts after component mount or
+immediately in a standalone scope. SSR and unsupported browsers have no observer.
+Native option validation errors are not suppressed; no polyfill is included.
+`stop()` and scope disposal permanently disconnect, retain the last reported state,
+and ignore notifications from old observers.
+
 ## Development
 
 Run from the repository root:
